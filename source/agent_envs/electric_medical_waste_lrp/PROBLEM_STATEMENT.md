@@ -46,6 +46,21 @@ links. The data is intentionally not rounded to tidy planning values.
   for shift time and onboard-risk exposure.
 - A vehicle must finish within its shift and must be empty when it ends.
 
+## Route simulation conventions
+
+Number each vehicle's events consecutively starting at 1. Depart at `shift_start_min`. Simulate events immediately,
+with waiting only for clinic opening, charger queues and loaded curfews. If a flagged loaded trip would overlap
+the curfew (departure before its end and arrival after its start), delay departure until curfew end.
+Energy in kWh is `empty_energy_kwh + onboard_kg * distance_km * load_energy_kwh_per_kg_km`.
+
+Pickup clocks start at service completion. Unload is instantaneous on arrival: no waiting for a dock window.
+Arrival must meet the cutoff and fall in an inclusive receiving window. If several match, use the earliest
+ending one, then smallest `window_id`. Count the entire onboard load against that window.
+
+Exposure is `(red_kg * red_risk_factor + yellow_kg * yellow_risk_factor) * minutes * multiplier`.
+Use `population_risk_index` for travel and `loaded_wait_risk_multiplier` for curfew, clinic and queue waits.
+Service and active charging add elapsed time but no exposure. Multiply total exposure by `risk_cost_per_unit`.
+
 ## Data Dictionary
 
 - `config.json`: global planning settings, curfew window, and cost/risk weights.

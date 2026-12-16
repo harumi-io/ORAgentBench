@@ -36,6 +36,26 @@ Field service must lie inside both the field's hard time window and one listed w
 
 Pad service is also constrained. A rinse or synchronized refill cannot overlap a blackout interval at that pad. Each pad has a simultaneous service capacity, and separate sprayer service intervals at the same pad must leave enough turnover time for hose handling and lane clearance.
 
+## Exact timing and costs
+
+Use these minimum durations in minutes:
+
+- Spray: `spray_fixed_setup_min + 60 * area_ha * terrain_factor / base_ha_per_hour + 0.18 * applied_liters / nozzle_lpm`.
+  The entire interval, including setup, must fit between `earliest_min` and `latest_min` and in a single applicable weather window.
+- Depot reload: `10 + loaded_liters / depot_reload_rate_lpm` using the tender's own rate.
+- Refill on both routes: `sync_setup_min + liters / min(sprayer_refill_rate_lpm, tender.refill_rate_lpm)`.
+  Match both start and end within `sync_tolerance_min`. Count pad occupancy once, on the sprayer route.
+- Rinse: use the outgoing mix's `rinse_min` when residue families differ. Only a rinse changes the sprayer's current mix.
+
+Road km are great-circle distance (haversine, radius 6371.0088 km) times `road_factor`. Travel takes `60 * km / speed_kmph`.
+Both fleets must be able to return to the depot by shift end; include return travel in cost. For access, `all` vehicles
+may enter any location; other vehicles may enter only `light` locations for spraying and refilling.
+
+Use the cost weights in `config.json`: charge travel by fleet, each reload and each field a fixed fee, and
+`start_min - arrival_min` waiting at **every** event on both routes. Per field, multiply both positive minutes
+past `preferred_latest_min` at start and positive liters below `area_ha * ideal_l_per_ha` by `priority_weight`
+and their respective penalty rates. Spray duration affects feasibility but has no additional per-minute charge.
+
 ## Submission Schema
 
 Write `/app/submissions/solution.json` with this structure:

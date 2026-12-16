@@ -196,12 +196,17 @@ if feasibility:
         fallback_width = max(fallback_reference_scale * fallback_mip_gap, 1e-9 * scale)
         if best_bound is not None:
             bound_improvement = directional_improvement(best_bound, reference_objective, objective_sense)
-        if best_bound is not None and bound_improvement >= fallback_width:
+        if best_bound is None:
+            quality_status = "scored_without_bound_v1"
+            quality_scale_width = fallback_reference_scale / 24.0
+            formula = "clip(2 + 24 * signed_improvement / max(abs(R), 1e-8), 0, 2)"
+            quality = 2.0 + signed_improvement / quality_scale_width
+        elif bound_improvement >= fallback_width:
             quality_status = "scored_with_best_bound"
             quality_scale_width = bound_improvement
             quality = 1.0 + signed_improvement / bound_improvement
         else:
-            quality_status = "scored_with_mip_gap_fallback" if best_bound is None else "bound_gap_below_mip_gap"
+            quality_status = "bound_gap_below_mip_gap"
             quality_scale_width = fallback_width
             formula = (
                 "clip(2 + d if d >= -1 else 1.5 + 0.5*d, 0, 2), d = (O - R) / (max(abs(R), 1e-8) * mip_gap)"
@@ -235,6 +240,9 @@ Path("/logs/verifier/reward_details.json").write_text(json.dumps({
     "agent_objective_source": objective_source,
     "reference_objective": reference_objective,
     "best_bound": best_bound,
+    "signed_improvement": signed_improvement,
+    "bound_improvement": bound_improvement,
+    "quality_scale_width": quality_scale_width,
     "fallback_reference_scale": fallback_reference_scale,
     "fallback_mip_gap": fallback_mip_gap,
     "reference_metrics": reference,

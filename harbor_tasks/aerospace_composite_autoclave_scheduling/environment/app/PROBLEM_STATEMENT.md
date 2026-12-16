@@ -30,6 +30,31 @@ Plan a four-day cure schedule for an aerospace composite shop. Inspect every tab
 - Parts with edge placement preferences should touch a chamber edge; parts with center placement preferences should be placed away from all chamber edges.
 - Each program must meet its stated interim service commitment by completing the required share of its parts before the commitment time.
 
+## Exact timing, placement and costs
+
+All durations are minutes. For a batch of `n` parts with total rectangle area `A` in cm²:
+
+- Loading takes `load_fixed_min + n * load_per_part_min`. Only loading uses a crew.
+- Batch duration is loading plus `cure_min * process_multiplier + 0.022 * (A / 100) + 0.45 * n + unload_min`.
+  The entire interval counts for machine, fixture and power limits. Each part's batch start must be in
+  `[release_min, release_min + max_out_time_min]`. Completion for due dates and program commitments is batch end.
+- Cooling starts at batch end and takes `cooling_fixed_min + n * cooling_per_part_min + 8 * slow_count + 5 * fragile_count`,
+  counting `cooling_class` values. If `k` parts require NDT and `k > 0`, inspection starts at cooling end and takes
+  `ndt_minutes_fixed + k * ndt_minutes_per_part + coupon_panel_inspection_minutes * sum(coupon_panels)`
+  using panels from **all** parts. Both stages must finish within the horizon. Intervals may meet at endpoints.
+- `preferred_zone` is mandatory: edge means within 15 cm of at least one wall; center requires clearance on
+  every side of at least `min(28, 0.10 * min(chamber_width, chamber_height))` cm. Use the oriented rectangle's
+  horizontal midpoint for vacuum demand (on or left of chamber center counts as left). `recipe_id` must match;
+  distinct `program_id` values may mix up to `max_programs_per_batch`.
+
+Minimize the sum of these costs (weights in `config.json`):
+
+- Per part: `max(0, completion - due_min) * priority_weight * tardiness_penalty_scale` plus
+  `max(0, start - release_min - out_time_risk_threshold_fraction * max_out_time_min) * out_time_risk_penalty_per_min * non_round_quality_index`.
+- Per batch: **37.5** plus inspection minutes times `inspection_congestion_penalty_per_min` and, for each tariff
+  window, batch overlap hours times `energy_kw * energy_multiplier * tariff_per_kwh`.
+- Per consecutive pair on a machine: required cleanup minutes times `setup_penalty_per_min`.
+
 ## Data Dictionary
 
 - `config.json`: planning horizon, objective weights, coupon-panel inspection allowance, and units.

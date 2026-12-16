@@ -228,6 +228,8 @@ def generate_for_task(task_name: str, args: argparse.Namespace) -> dict[str, Any
         if objective_sense == "maximize"
         else "clip(1 + (R - O) / (R - B), 0, 2) if B exists and R - B >= max(abs(R), 1e-8) * mip_gap; otherwise let d=(R - O)/(max(abs(R), 1e-8)*mip_gap), quality=clip(2+d if d>=-1 else 1.5+0.5*d, 0, 2); if no R, quality = 2"
     )
+    if best_bound is None:
+        quality_formula = "clip(2 + 24 * signed_improvement / max(abs(R), 1e-8), 0, 2)"
     metrics = {
         "task_name": task_name,
         "generated_at": datetime.now(timezone.utc).isoformat(),

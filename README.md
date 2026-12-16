@@ -1,3 +1,16 @@
+## Harumi revision 1
+
+Use `upstream-c9eb952` to reproduce the original benchmark. Report this fork by commit in a separate study;
+the published results below describe upstream. The autoclave, sprayer and electric medical waste briefs
+now specify the timing and cost conventions already used by their evaluators.
+
+For the 12 single-step tasks without a global bound, a feasible plan can be **less than 5% worse** than
+the reference and still pass. This is a comparison policy, not a claim about optimality. Define loss as
+`(candidate - reference) / abs(reference)` for minimization, reversing the numerator for maximization.
+Raw quality is `clip(2 - 24 * loss, 0, 2)` so a 5% loss gives the cutoff 0.8. This keeps full credit
+for matching or beating the reference and decouples grading from solver convergence tolerance.
+Feasibility, bound-based grading, and multi-step scoring retain upstream rules.
+
 <div align="center">
 
 # ORAgentBench
