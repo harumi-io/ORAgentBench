@@ -26,3 +26,11 @@ Write `/app/submissions/solution.csv` with columns:
 
 Use `row_type=open` for locker openings, `module` for module counts, `assignment` for orders assigned from a zone to a locker, and `unmet` for unmet orders. Leave unused identifiers blank as appropriate.
 For `assignment` rows, fill `locker_id` and `zone_id`; `temperature_zone` may be blank or may repeat the zone's required temperature. For `unmet` rows, fill `zone_id`; `locker_id` must be blank and `temperature_zone` may be blank or may repeat the zone's required temperature.
+
+## Calculation conventions
+
+Each installed ambient module uses 1.4 staff hours; each other module uses 2.0. Sum across temperature
+zones at each locker, independent of utilization. Energy is also per installed module. Opening and module
+counts are discrete; assignments and unserved orders can be split continuously. For each zone, assigned
+plus unserved orders equal orders. Apply minimum_service_rate to that zone, not an aggregate. Charge
+opening, modules, assigned orders at their arc rates and unserved orders at the configured rate.

@@ -136,3 +136,16 @@ start of the planning horizon. Use the same `machine_id` and `ladle_id` for a
 given heat-stage or heat across all scenarios. The `oxygen_mode` field is
 `normal` or `cutback`; cutback may only be used on BOF operations and represents
 a slower, oxygen-saving converter mode.
+
+## Calculation conventions
+
+Use weight factor 0.88 + weight_tonnes / 500. Multiply base_duration_min by duration_multiplier and this
+factor; multiply oxygen_tonnes_per_min by oxygen_multiplier and the same factor. BOF cutback adds 8
+minutes and multiplies the oxygen rate by 0.90. Round duration up to whole minutes after the adjustment.
+MW load is unchanged. Allocate oxygen and energy by minutes of overlap with each slot, dividing
+MW-minutes by 60 for MWh.
+
+Use the tight supply column only in OXYGEN_TIGHT. Shortage is positive demand minus supply; vent is
+max(0, supply − demand − 18) tonnes. Measure tardiness at casting finish. Each consecutive casting gap
+must lie between zero and max_gap_min and costs 4 times its absolute deviation from target_gap_min.
+Multiply scenario costs by the scenario weight and scenario_risk_weight_scale before summing.

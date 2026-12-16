@@ -72,3 +72,16 @@ Fulfillment should cover every monthly channel/SKU demand line using only permit
 Inventory should reconcile naturally from starting stock, monthly production, demand coverage, and ending stock. Warehouse space is limited each month, and the September close must leave the product-level reserve required for the next operating cycle.
 
 The additional manufacturing tables are part of the public operating packet. Mold-family rows describe site/month situations where only a limited mix or volume of related products can be handled. Resin-purge rows describe site/month cleanup restrictions on mixing resin families. Hygiene campaign rows identify audited programs where the named plant must produce enough of the listed SKUs to support the relevant channel demand. Treat these rows as binding operating requirements, not advisory notes.
+
+## Calculation conventions
+
+Setup is shared across plants for a product and month. Apply the minimum run to total production across
+plants, but apply max_monthly_units per plant to regular plus overtime units. Each mold-family row counts
+the monthly setup flags of the family; its units cap counts only production at the named plant. Count a
+resin as active at a plant only if actually used there.
+
+Each hygiene row requires the named plant's monthly production of each listed product to reach
+min_direct_fraction_from_plant times that channel's demand for that product. Do not trace inventory by
+plant. Contracts count exact matches only, including both endpoint months. For either shift, divide
+labor_hours_per_unit by labor_efficiency_multiplier. The overtime premium applies to these adjusted
+overtime hours.

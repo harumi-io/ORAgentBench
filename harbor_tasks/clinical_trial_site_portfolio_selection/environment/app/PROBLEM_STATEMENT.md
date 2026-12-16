@@ -41,3 +41,22 @@ site_id,tier
 ```
 
 Include one row for each selected site. `tier` must be one of the tiers in `activation_tiers.csv`, and it must satisfy the site's readiness requirements. Do not include duplicate site rows.
+
+## Calculation conventions
+
+Use site coordinator_fte once per selected site and monitoring_hours once per selected tier assignment.
+Count cold_chain_ready sites regardless of tier. Enrollment links contribute independently; no additional
+site-level cap is applied to their sum.
+
+A diverse site has diversity_score at least 0.76. Average data quality is an unweighted mean over
+selected sites. Subtract startup_days × startup_delay_multiplier / 30 from recruitment_months, limiting
+lost time to [0, recruitment_months − 0.5]. For each site-cohort link multiply active months by
+base_monthly_enrollment, screening_yield, diversity_factor, tier enrollment_multiplier and
+disease_prevalence_multiplier. Divide by dropout_multiplier and screen_fail_multiplier. Multiply by 0.88
+for competing_trial_load and by 1.05 for weekend_screening. Sum without rounding.
+
+Meeting target_patients × (0.94 + 0.09 × startup_delay_multiplier) earns enrollment_value, multiplied by
+1.12 for underrepresented, rural or pediatric cohorts. Otherwise earn zero. Among positive
+equity_min_rate cohorts, the share of this weighted value covered must meet their maximum rate in each
+scenario. Maximize benefit_scale × (expected value + robust_floor_weight × minimum scenario value) minus
+cost_scale × (tier-adjusted startup cost + 8 × tier-adjusted monthly cost).

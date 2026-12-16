@@ -89,3 +89,16 @@ scenario_id,slot,control_id,volume_ml
 
 Rows with zero volume may be omitted. Nonzero rows must use scenario IDs,
 control IDs, and slot numbers from the data.
+
+## Calculation conventions
+
+Use zero prior control volume before slot zero for movement, ramp and start checks. A start is a
+transition from zero to positive volume. First-flush penalties apply only to sensitive outfall releases
+in slots indexed below first_flush_slots. At each basin, outgoing volume cannot exceed prior storage plus
+local inflow. Add incoming transfers **after** subtracting releases, then count excess over capacity as
+overflow. Transfers cannot arrive beyond the horizon.
+
+Apply the district critical_multiplier to flood damage only for critical assets, not to pollution cost.
+Per district take positive excess of probability-weighted total overflow over
+expected_overflow_target_ml, multiply by district_overflow_penalty_per_ml and critical_multiplier, and
+add once outside expected cost and the upper-tail term.

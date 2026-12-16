@@ -1,19 +1,44 @@
 # Coastal Aquaculture Feed and Oxygen Planning
 
-A near-shore aquaculture operator is planning one week of feed delivery and emergency aeration. Cages differ by species, biomass, daily ration bands, protein needs, and oxygen thresholds. Feed formulas differ in protein, fishmeal share, cost, digestibility, and oxygen load. Weather and water conditions change by day, limiting barge feed capacity, fishmeal allowance, and aerator hours.
+A near-shore aquaculture operator is planning one week of feed delivery and emergency aeration. Cages differ by species, biomass, daily ration bands, protein needs, and dissolved-oxygen safeguards. Feed formulas differ in protein content, fishmeal share, cost, digestibility context, and oxygen load. Weather and water conditions change by day, affecting baseline oxygen, appetite, fishmeal allowance, feed-barge capacity, power cost, and available aerator hours.
 
-Choose feed quantities by cage, day, and feed formula, plus aeration hours by cage and day. The plan should minimize feed and aeration cost while meeting cage ration bands, protein needs, dissolved-oxygen safeguards, daily feed-barge capacity, site aerator capacity, and daily fishmeal limits.
+Choose feed quantities by cage, day, and feed formula, plus aeration hours by cage and day. Feed and aeration quantities are continuous operational amounts. The plan should minimize feed and aeration cost while keeping every cage within safe feeding and oxygen ranges and respecting sitewide daily operating limits.
+
+## Planning Rules
+
+- For each cage and day, total feed must stay within the cage's minimum and maximum ration band after applying that cage-day appetite factor.
+- The blended protein delivered to each cage-day must meet the cage's minimum protein fraction.
+- Dissolved oxygen for each cage-day starts from the day's baseline oxygen, increases with aeration hours, and is reduced by cage biomass sensitivity and the oxygen load of the selected feeds.
+- Each cage-day must meet the cage's minimum dissolved-oxygen threshold.
+- Daily total feed across all cages and formulas must not exceed the feed-barge capacity.
+- Daily total aeration hours across all cages must not exceed the aerator-hour limit.
+- Daily fishmeal use across all cages and formulas must not exceed the fishmeal limit.
+- Feed cost is charged per kilogram of each formula. Aeration cost includes the fixed aeration cost per hour plus the day's power cost contribution.
 
 ## Data
 
-- `cages.csv`: cage species, biomass, ration bounds, protein requirement, and oxygen threshold.
-- `feed_options.csv`: formula nutrition, fishmeal share, cost, oxygen load, and digestibility.
-- `days.csv`: water conditions and daily operating limits.
-- `cage_day_conditions.csv`: cage-day appetite and oxygen-sensitivity adjustments.
-- `config.json`: aeration oxygen response and feasibility tolerances.
+- `cages.csv`: cage species, biomass, base minimum and maximum feed quantities, minimum protein fraction, and minimum dissolved-oxygen threshold.
+- `feed_options.csv`: feed formula name, protein fraction, fishmeal share, cost per kilogram, oxygen load per kilogram, and digestibility context.
+- `days.csv`: daily water conditions, baseline oxygen, feed-barge capacity, aerator-hour limit, power cost, and fishmeal limit.
+- `cage_day_conditions.csv`: cage-day appetite factors and oxygen-sensitivity adjustments.
+- `config.json`: aeration oxygen gain, fixed aeration cost, and numerical feasibility tolerance.
 
-## Submission Schema
+## Submission
 
-Write `/app/submissions/solution.csv` with columns `row_type,cage_id,day,feed_id,value`.
+Write `/app/submissions/model.md`, `/app/submissions/solve.py`, `/app/submissions/solve_log.md`, and `/app/submissions/solution.csv`.
 
-Use `feed` rows for kilograms of a feed formula. Use `aeration` rows with blank `feed_id` for aerator hours. Omit zero-valued rows.
+The solution file must use exactly these columns:
+
+```csv
+row_type,cage_id,day,feed_id,value
+```
+
+Use `feed` rows for kilograms of a feed formula assigned to a cage on a day. Use `aeration` rows for aerator hours assigned to a cage on a day; aeration rows must leave `feed_id` blank. Values must be nonnegative, and zero-valued rows may be omitted.
+
+## Calculation conventions
+
+Multiply both ration bounds by appetite_factor. For each cage/day calculate dissolved oxygen in mg/L as
+baseline_oxygen_mg_l + aeration hours × aeration_oxygen_gain_per_hour − oxygen_sensitivity ×
+biomass_tonnes − 0.0012 × sum(feed kg × oxygen_load_per_kg). Compare against min_oxygen_mg_l. Each
+aeration hour costs aeration_fixed_cost_per_hour + 42 × power_cost_per_hour. Add feed costs by kg;
+digestibility does not rescale the protein or cost terms.

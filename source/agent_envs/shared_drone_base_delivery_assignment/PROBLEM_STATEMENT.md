@@ -2,6 +2,8 @@
 
 A delivery operator can open a subset of shared drone launch bases for urgent neighborhood deliveries. Demand zones can be served only from feasible bases with acceptable round-trip distance and payload. The operator wants to satisfy service requirements while controlling base opening, battery leasing, flight, and unserved-demand costs.
 
+You are helping a health-retail delivery operator choose shared drone launch bases and assign neighborhood demand to those bases. Read `/app/PROBLEM_STATEMENT.md` and every file under `/app/data/`, build an optimization model, and submit all required files under `/app/submissions`.
+
 ## Data
 
 - `config.json`: penalty and tolerance settings.
@@ -20,3 +22,11 @@ Write `/app/submissions/solution.csv` with columns:
 `row_type,base_id,zone_id,value`
 
 Use `row_type=open` for base-opening rows, `row_type=battery` for leased battery packs at a base, `row_type=assignment` for packages delivered from a base to a zone, and `row_type=unmet` for unmet packages in a zone. Leave unused identifiers blank as appropriate.
+
+## Calculation conventions
+
+Open decisions are binary and leased battery counts integer. Assigned and unmet packages are continuous
+planning volumes. For each arc use packages / max_payload_packages as fractional sorties without
+rounding. Multiply by flight_minutes / 60 for pilot hours. Each leased battery supports at most 6 sorties
+per day. Respect both this limit and daily_sortie_capacity. Charge opening and battery leases once per
+base and package costs per assigned or unmet package.

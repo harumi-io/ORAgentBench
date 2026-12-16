@@ -358,3 +358,12 @@ ship_plant_dc,2026-01,BINDER_FASTSET,P_RIVER,D_CHICAGO,RAIL,500
 ```
 
 Use one row per positive decision. You may include zero rows;
+
+## Calculation conventions
+
+Sum shipment tons over products for each month, lane and mode. Apply each monthly mode limit and
+minimum-if-used over both transport legs together. Freight costs and emissions use the lane rates on
+total shipped tons; mode limits do not replace lane limits or introduce separate freight charges. Charge
+lane activation once per used lane-month. Each min_low_carbon_tons row is an unconditional lower bound on
+procurement for that month, plant and material. Open-plant take-or-pay minimums are separate. Overtime
+conversion costs the regular rate plus the premium per ton.

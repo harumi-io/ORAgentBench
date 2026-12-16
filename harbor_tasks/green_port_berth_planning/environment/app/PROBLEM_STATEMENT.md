@@ -283,3 +283,14 @@ V12,B5,24,2,diesel,
 Use `power_mode = shore_power` when a vessel connects to a listed shore-power
 connector and provide the `ops_connector`. Use `power_mode = diesel` otherwise
 and leave `ops_connector` blank.
+
+## Calculation conventions
+
+Service occupies [start, start + duration_hours). Count starts and departures in half-open tug windows.
+Weight waiting from ETA, positive departure delay past due_hour, and absolute berth position deviation by
+priority_weight and the corresponding configured rates. Charge handling_cost once and crane energy on
+crane_count × full duration, not stage-adjusted interference.
+
+Diesel costs duration times (diesel_cost_per_hour + diesel_co2_ton_per_hour × diesel_carbon_tax_per_ton).
+Shore power costs shore_power_hookup_cost once plus duration × power_kw / 1000 ×
+electricity_cost_per_mwh. Service delay caps use unweighted positive departure delays.

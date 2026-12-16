@@ -102,3 +102,24 @@ row_type,scenario_id,zone_id,base_id,backup_base_id,drones,kits,mode,priority
 - ground rows leave both base fields blank.
 
 Also submit `model.md`, `solve.py`, and `solve_log.md` under `submissions/`.
+
+## Calculation conventions
+
+Weather severity of 2 or more requires a weather-hardened base. Scenario-specific exceptions and
+corridor rules take precedence over ALL. Priority is a required dispatch label; the queue model uses
+one pooled mean wait for all zones assigned to a base within a scenario. Priority zones must be labeled
+1 or 2; other zones may also use 3. Calls per day are base_calls_per_day × call_multiplier. Staged kits
+at each base must cover its assigned daily calls times kit_reserve_factor separately in each scenario.
+
+Use 1.18 times Euclidean km. Flight speed is base_drone_speed_kmph × drone_speed_multiplier. Service time
+in minutes is round-trip flight plus corridor extra once, scene time and reload time. For each base and
+scenario use Erlang C with drone count as servers, assigned calls / daily_service_hours as arrival rate
+and the call-weighted mean service time in hours. Response minutes are launch delay + one-way flight +
+corridor extra + queue wait in minutes. Check priority backup response without queue delay. Ground
+response is baseline_ems_min × ground_time_multiplier.
+
+Weight response by calls × risk_weight. Mortality is the sum of those weights times (1 −
+exp(−death_risk_decay_per_minute × max(response − 4, 0))). Fast shares use calls without risk weights,
+using tail_min_fast_share for weather_severity ≥ 1 and min_fast_share otherwise. Equity gap is the
+largest positive shortfall. The tail response term is the unweighted mean of the largest
+tail_scenario_count scenario response averages. Other expected terms use scenario probabilities.

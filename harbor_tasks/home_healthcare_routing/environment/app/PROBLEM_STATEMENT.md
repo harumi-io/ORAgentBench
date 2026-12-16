@@ -201,3 +201,14 @@ For kit restock events, set `patient` to the required terminal point and set
 arrival and departure times should cover the full restock duration.
 
 The final `solution.json` must be checkable without depending on solver state.
+
+## Calculation conventions
+
+Of windows already open at service start, use the smallest positive-part lateness against the closing
+time (measure at end for at_service_end, otherwise at start). Starting before all windows is invalid. For
+total_waiting_time count only waiting before service when the preceding location is not a terminal.
+Physical arrival is previous event end plus travel.
+
+Include return travel. Per caregiver idle time is the positive part of max(shift end, return time) minus
+shift start, all travel, service including restocking, and lunch. Take the maximum over caregivers,
+including unused ones. Overtime counts only return time beyond shift end.

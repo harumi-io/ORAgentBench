@@ -40,3 +40,18 @@ parcel_id,action
 ```
 
 Include one row for each selected parcel. `action` must be one of `protect`, `restore`, or `migration_easement`, and it must be allowed for that parcel. Do not include duplicate parcel rows.
+
+## Calculation conventions
+
+For each parcel-feature link start with base_habitat_units × connectivity_factor × habitat_multiplier ×
+(0.76 + 0.24 × salinity_resilience / salinity_shift). For restore multiply by restoration_success. For
+migration_easement multiply by upland_multiplier × (0.82 + 0.18 × upland_migration_index) /
+sea_level_stress; for other actions on mammal or plant features multiply by (0.86 + 0.14 ×
+upland_migration_index). Divide by development_pressure for fragmented ownership. Multiply by 1.08 in the
+feature's home region.
+
+Sum contributions; meeting base_target_units × (0.92 + 0.10 × sea_level_stress) earns the full
+conservation_value × vulnerability_weight, otherwise zero. Among features with positive
+priority_min_rate, their covered share by value must meet the largest such rate in every scenario.
+Maximize benefit_scale × (probability-weighted value + robust_floor_weight × minimum scenario value)
+minus cost_scale × (capital + 3 × annual maintenance).

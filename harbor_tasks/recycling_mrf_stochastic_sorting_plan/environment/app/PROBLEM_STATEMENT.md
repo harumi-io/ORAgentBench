@@ -48,3 +48,16 @@ Use these row types:
 - `sell`: scenario-specific clean commodity tons sold. Leave `line_id` and `batch_id` blank.
 
 Processing quantities must use the 0.1-ton increment in `config.json`. Sales and staffing values may be decimal. You may omit zero-valued `process` and `sell` rows, but all first-stage rows are required.
+
+## Calculation conventions
+
+A line processing any mixed batch requires at least 3 QC tests; other high-contamination batches require
+2, others 0. This is a maximum requirement across positive assignments, not an additive test count. Apply
+volume_multiplier to line capacity, not available_tons. Each open line needs base_labor_hours once plus
+processed tons × labor_hours_per_ton × labor_multiplier. Check min_open_tons in each scenario.
+
+For each batch-line assignment, clean tons per commodity are processed tons × scenario batch share ×
+recovery_efficiency × recovery_multiplier. Residue is the positive remainder after summing clean tons for
+that assignment. Scale contract floors and caps by demand_multiplier. Deduct fixed, labor and QC costs once from
+expected margin; additionally deduct tail_contract_shortfall_penalty times the maximum scenario sum of
+priority contract shortfalls in tons.

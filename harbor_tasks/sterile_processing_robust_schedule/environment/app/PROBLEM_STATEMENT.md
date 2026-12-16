@@ -143,3 +143,22 @@ row_type,scenario_id,case_id,room_id,start_min,scheduled,tray_type,quantity,sour
 - `source_case_id` is either a scheduled case that has already ended in that
   scenario or `INIT` for initially dirty trays;
 - batch timings are in minutes after `06:00`.
+
+## Calculation conventions
+
+For each scenario, round initial_sterile_sets × initial_sterile_multiplier down to whole sets.
+Test elevator capacity windows by cart departure, including the start and excluding the end.
+
+Deferred cases cost the larger of cancel_penalty and unserved_case_penalty_floor, multiplied by 4 if
+mandatory. Add case costs once to expected scenario cost plus scenario_tail_weight times the largest
+scenario cost.
+
+Round each duration up separately: washer and sterilizer cycle minutes times their scenario multipliers;
+assembly_minutes × quantity × assembly_multiplier / max(1, parallel_techs). After sterilization add tray
+drying and inspection minutes and, for implant-sensitive trays, implant_quarantine_min. A heavy tray
+exceeds 12 kg per set. Cart readiness is departure plus travel, cart loading and room settling minutes.
+
+Per processed set charge 1.2 × tray wash_minutes + 1.9 × assembly_minutes + 0.4 × sterilizer
+cycle_minutes using nominal times. Add 27 × wet_pack_risk_multiplier for a wet-pack-sensitive sterilizer.
+Per supplied set multiply collision_risk × robot_collision_penalty_weight by 0.12 if not robot-pack
+eligible, otherwise 0.04 if reprocessed and zero otherwise.

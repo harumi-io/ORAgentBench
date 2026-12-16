@@ -78,3 +78,15 @@ Write `/app/submissions/solution.json` with this structure:
 ```
 
 `stops` should not include the depot. Stop sequence numbers are 1-based in the order listed. Rest stops use their rest-stop node id and have no deliveries. Every delivery must refer to a stop sequence whose node is the order's station. Every trip must include a listed `bay_id`.
+
+## Calculation conventions
+
+Road km are 1.23 times haversine km (radius 6371.0088 km) plus extra_km for the unordered node pair. Use
+the risk-zone pair in travel order, then reverse if absent, then default to time factor 1.12 and
+surcharge factor 1. Travel minutes are 60 × road km × time_factor / base_speed_kmph + extra_minutes.
+Surcharge equals road km × hazmat_surcharge_factor × hazmat_surcharge_per_km. Include return travel and
+surcharge. Charge fixed_trip_cost per trip.
+
+Between consecutive loads on a bay, consider all previous-to-next product family pairs. Take separate
+maxima for cleanout minutes and cost, defaulting missing transitions to 30 minutes and 95 cost units. Add
+cleanout after loading_duration_min.

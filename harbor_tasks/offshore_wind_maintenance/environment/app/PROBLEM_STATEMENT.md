@@ -242,3 +242,14 @@ orders that are actually performed. Preventive work orders may be omitted if
 you choose to defer them. Route rows fill `pattern_id` and leave `task_id`
 blank. Work rows fill `task_id`; `pattern_id` may be blank or may repeat the
 selected route pattern for the same vessel and day.
+
+## Calculation conventions
+
+Charge each selected route once. Calculate skill overtime separately by day and skill above regular
+hours. Charge positive days after due_day for each completed task. For mandatory work charge downtime
+from earliest_day through completion **inclusive**, even when completed on the earliest day. Charge
+deferral only for unassigned optional work.
+
+Subtract both credits when applicable. Same-turbine credit requires an optional task sharing turbine,
+vessel and day with mandatory work. String credit counts other eligible tasks on the anchor's day and
+string, even on another vessel, capped at max_credit_tasks per rule.
