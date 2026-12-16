@@ -1,3 +1,8 @@
+# Agent Brief
+
+Plan a private 5G small-cell deployment for a compact city district. Read `/app/data`, write a mathematical model, implement a PySCIPOpt solver, and submit `model.md`, `solve.py`, `solve_log.md`, and `solution.csv` under `/app/submissions`.
+
+
 # Private 5G Small-Cell Planning
 
 A city economic-development office is funding a private 5G pilot for industrial blocks, clinics, transit nodes, and mixed-use neighborhoods. Candidate small-cell sites have different build costs, operating costs, throughput limits, backhaul readiness, and practical limits on how many zones they can serve. Demand zones have residential demand, enterprise-device demand, critical-facility flags, and minimum radio-quality expectations.
@@ -16,3 +21,11 @@ Choose which sites to activate and which zones to serve. The plan should maximiz
 Write `/app/submissions/solution.csv` with columns `row_type,site_id,zone_id,value`.
 
 Use `build` rows to mark activated sites with value 1. Use `cover` rows to assign a zone to one activated site with value 1. Omit zero-valued rows.
+
+## Calculation conventions
+
+Each covered zone earns residents × resident_value + enterprise_devices × device_value. Add 780 for a
+critical facility and 0.004 × signal_score × demand_mbps for the chosen link. Deduct 7.5 × max(0,
+latency_ms − 12). Subtract annual_opex_kusd times opex_penalty_weight for each built site. Build cost
+counts toward the budget, not this deduction. The critical coverage floor is by population, not number of
+zones.

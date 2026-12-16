@@ -1,4 +1,9 @@
-## Harumi revision 1
+## Harumi revision 2
+
+See the [task specification audit](TASK_AUDIT.md) for the revised calculation rules and cache checker fix.
+Revision 2 retains the revision 1 scoring policy. Record the exact checkout SHA when comparing studies.
+
+### Revision 1
 
 Use `upstream-c9eb952` to reproduce the original benchmark. Report this fork by commit in a separate study;
 the published results below describe upstream. The autoclave, sprayer and electric medical waste briefs

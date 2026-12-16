@@ -161,3 +161,16 @@ columns. Grid `power_kw` is import; export is not part of this submission
 schema. Use `curtail_kw` on renewable and demand-response rows, `shed_kw` on
 load-shed rows, and `reserve_kw` wherever the asset is contributing upward
 reserve.
+
+## Calculation conventions
+
+Use end-of-hour SOC: prior SOC plus charge × charge_efficiency minus discharge / discharge_efficiency.
+For each storage or EV asset, cycling costs half the sum of charge and discharge times
+cycle_cost_per_kwh. Check EV departure targets at departure_hour minus one. Each stationary unit must
+finish at or above initial SOC.
+
+Generator reserve is bounded by committed headroom and ramp-up capability. Storage and connected EV
+reserve use unused discharge capacity (derated for EVs). Island inertia sums committed generator scores
+plus grid-forming storage end SOC / 100 × inertia_score_per_100kwh. Check the grid-forming reserve
+fraction against reserve_requirement_kw. Rebound adds the specified fraction of each prior curtailment at
+its rebound_hour. Use expected cost plus tail_risk_weight times the upper-tail probability mean.

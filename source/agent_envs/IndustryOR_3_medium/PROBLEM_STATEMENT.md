@@ -73,3 +73,16 @@ Allowed variables are `workforce`, `hire`, `fire`, `regular_production`,
 `backorder`, and `inventory`. Use blank fields where a dimension does not
 apply. `setup` and `supplier_use` are binary. Workforce, hire, and fire are
 integer worker counts.
+
+## Calculation conventions
+
+Current workforce equals the prior count plus hires minus fires. Pay every current worker for
+regular_hours_per_worker_month, even when capacity is reduced. For each shift multiply workers by hours
+per worker, plant efficiency and that shift's availability factor. Divide product labor hours by
+productivity_multiplier for both shifts; pay overtime on actual adjusted hours. The combined setup-linked
+unit cap is max_monthly_units times regular_capacity_factor.
+
+For each product cap total outsourced units against total sales across the horizon. Ending inventory
+equals prior inventory plus production plus outsourcing minus sales. Channel/product backorders equal
+prior backorders plus current demand minus sales. Cap backorders against current demand, not accumulated
+demand. A fulfillment window compares that month's sales with the specified fraction of current demand.

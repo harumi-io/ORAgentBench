@@ -34,3 +34,11 @@ row_type,cage_id,day,feed_id,value
 ```
 
 Use `feed` rows for kilograms of a feed formula assigned to a cage on a day. Use `aeration` rows for aerator hours assigned to a cage on a day; aeration rows must leave `feed_id` blank. Values must be nonnegative, and zero-valued rows may be omitted.
+
+## Calculation conventions
+
+Multiply both ration bounds by appetite_factor. For each cage/day calculate dissolved oxygen in mg/L as
+baseline_oxygen_mg_l + aeration hours × aeration_oxygen_gain_per_hour − oxygen_sensitivity ×
+biomass_tonnes − 0.0012 × sum(feed kg × oxygen_load_per_kg). Compare against min_oxygen_mg_l. Each
+aeration hour costs aeration_fixed_cost_per_hour + 42 × power_cost_per_hour. Add feed costs by kg;
+digestibility does not rescale the protein or cost terms.

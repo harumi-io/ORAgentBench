@@ -133,3 +133,18 @@ Allowed `variable` values are:
 Leave dimensions blank when they are not listed for that variable. Quantities
 must be nonnegative numeric values. Omit zero rows or include them with
 quantity `0`; the evaluator aggregates rows by their valid dimensions.
+
+## Calculation conventions
+
+A listed max_units_override replaces the availability-adjusted campaign limit before applying setup.
+
+For both regular and overtime units use processing_hours_per_unit divided by labor_efficiency_multiplier.
+Apply the matching availability factor to each hours budget. The combined campaign limit is
+max_units_per_quarter times regular_capacity_factor, gated by setup. Only in-house units consume BOM
+materials; procure exactly the amount consumed in that quarter. Charge every cell's fixed operating cost
+every quarter, even if idle.
+
+For each product, compare horizon subcontract units with max_horizon_subcontract_share times total
+shipments, not production. For each customer/product, ending backlog equals previous backlog (initially
+zero) plus demand minus shipments. Cap it against current-quarter demand and clear it in the final
+quarter. Window floors apply to shipments in the named quarter as a fraction of that quarter's demand.

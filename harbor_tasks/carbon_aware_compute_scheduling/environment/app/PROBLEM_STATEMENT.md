@@ -31,3 +31,15 @@ Write `/app/submissions/solution.csv` with columns:
 `workload_id,region_id,start_slot`
 
 Include exactly one row for every workload.
+
+## Calculation conventions
+
+Use the time_slots.csv order. The last occupied slot is start index plus duration_slots minus one and may
+equal the deadline. Available capacity is compute_capacity_kw minus maintenance_reserved_kw. In each
+occupied slot charge power_kw times (energy_price_per_kwh + carbon_price_per_kg times carbon_kg_per_kwh).
+Compute the flexible green share as the power-weighted mean green_score across occupied flexible
+workload-slots.
+
+Once per workload add data_transfer_cost plus priority_weight times (latency_ms times
+latency_penalty_per_ms_priority + slots deferred from earliest start times
+deferral_penalty_per_slot_priority). Neither transfer cost nor the energy terms are priority weighted.

@@ -1,4 +1,7 @@
 # Medical Supply DRO Response
+You are planning a five-day emergency medical-supply response policy for a
+regional health authority. Work only with the files in `/app/data` and submit
+your artifacts under `/app/submissions`.
 
 ## Planning Goal
 
@@ -17,15 +20,6 @@ costs, expected scenario operating costs, a tail-risk charge, and a
 distributional-stress premium that penalizes plans whose scenario costs vary
 too sharply under an ambiguity set around the empirical scenario weights.
 
-## Important Modeling Advice
-
-This is a distributionally robust, multi-period recourse task with interacting
-network, inventory, production, service, and fleet rules. A plain model with
-every possible shipment choice can be difficult inside the benchmark time
-limit. It is acceptable to use a filtered set of sensible lanes, construct a
-rolling-horizon solution, build a feasible policy heuristically and then repair
-or improve it with an optimizer, or use another fast method that produces a
-good feasible policy.
 
 ## First-Stage Planning Rules
 
@@ -174,3 +168,19 @@ Use the following row types:
 
 Rows with positive quantities should be reported for `produce`, `inbound`, and
 `dispatch`; zero rows are allowed but not required for those row types.
+
+The score rewards feasible policies with low activation, stock, reserved
+capacity, production, transport, emergency purchase, shortage, delay, tail, and
+distributional-stress cost.
+
+## Calculation conventions
+
+For clinic dispatch, capacity_multiplier below 0.42 (below 0.62 for coastal or mountain roads) requires a
+rough-road or airlift-capable fleet. Charge fixed_trip_cost / capacity_load per unit load, without
+rounding to whole trips. Calculate cumulative service targets using cumulative demand through the period
+× clinic/item service floor × period target fraction. Multiply shortage penalties by 1.45 for critical,
+1.18 for remote and 1 for standard clinics.
+
+Add first-stage costs once, then expected scenario cost, ambiguity_radius times the difference between
+maximum and minimum scenario costs, and tail_risk_weight times the probability-weighted upper-tail mean
+at tail_risk_alpha. The ambiguity term uses the full scenario range.

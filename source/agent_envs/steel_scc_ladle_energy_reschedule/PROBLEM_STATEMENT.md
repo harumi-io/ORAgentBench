@@ -6,12 +6,19 @@ plant must coordinate converter furnaces, ladle furnaces, vacuum and CAS
 refining, continuous casters, ladles, transfer cranes, oxygen supply, and
 time-varying electricity prices.
 
+You are supporting a steel plant's short-term control room. The plant must
+publish a steelmaking-continuous casting schedule for one operating day and a
+scenario-ready recovery plan for common disruptions. Each heat travels through
+converter steelmaking, secondary refining, and continuous casting while sharing
+ladles, cranes, oxygen supply, and peak-price electricity periods.
+
 The submitted plan must cover every listed disruption scenario. The equipment
 and ladle choices are a published commitment and must remain consistent across
 scenarios. Start times may change by scenario to recover from slower converter
 work, delayed vacuum refining, or tighter oxygen supply. Converter operations
 may use oxygen cutback mode when needed; this saves oxygen at the expense of a
 longer converter cycle and an operating penalty.
+
 
 ## Planning Goal
 
@@ -105,15 +112,40 @@ refining or casting stage.
 the bucket capacities and grade-specific secondary support minutes for alloy
 handling, lab sampling, and ladle preheat.
 
-## Submission Schema
+## Required Output
 
-Submit `submissions/solution.csv` with exactly these columns:
+Create these artifacts under `submissions/`:
+
+- `model.md`: your interpretation of the planning problem and the optimization
+  or heuristic method you used.
+- `solve.py`: the script used to create the submitted schedule.
+- `solution.csv`: the operation schedule.
+- `solve_log.md`: commands run, method status, objective or score if available,
+  and feasibility checks.
+
+The `solution.csv` file must have exactly these columns:
 
 ```csv
 row_type,scenario_id,heat_id,stage,machine_id,start_min,ladle_id,cast_id,caster_id,oxygen_mode,notes
 ```
 
-Every row must have `row_type` equal to `operation`. There must be one row for
-every required heat-stage operation in every scenario. `oxygen_mode` must be
-`normal` for all non-BOF stages and can be `normal` or `cutback` for BOF
-operations.
+Use one `operation` row for every required heat-stage pair in every scenario.
+The `stage` values come from the heat's route in `route_steps.csv`; every heat
+has exactly one casting stage. Use `start_min` as an integer minute from the
+start of the planning horizon. Use the same `machine_id` and `ladle_id` for a
+given heat-stage or heat across all scenarios. The `oxygen_mode` field is
+`normal` or `cutback`; cutback may only be used on BOF operations and represents
+a slower, oxygen-saving converter mode.
+
+## Calculation conventions
+
+Use weight factor 0.88 + weight_tonnes / 500. Multiply base_duration_min by duration_multiplier and this
+factor; multiply oxygen_tonnes_per_min by oxygen_multiplier and the same factor. BOF cutback adds 8
+minutes and multiplies the oxygen rate by 0.90. Round duration up to whole minutes after the adjustment.
+MW load is unchanged. Allocate oxygen and energy by minutes of overlap with each slot, dividing
+MW-minutes by 60 for MWh.
+
+Use the tight supply column only in OXYGEN_TIGHT. Shortage is positive demand minus supply; vent is
+max(0, supply − demand − 18) tonnes. Measure tardiness at casting finish. Each consecutive casting gap
+must lie between zero and max_gap_min and costs 4 times its absolute deviation from target_gap_min.
+Multiply scenario costs by the scenario weight and scenario_risk_weight_scale before summing.

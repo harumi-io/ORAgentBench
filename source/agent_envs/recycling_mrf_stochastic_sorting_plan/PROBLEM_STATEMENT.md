@@ -2,7 +2,10 @@
 
 A regional materials recovery facility must commit to a one-shift operating plan before the true quality of inbound recycling loads is known. The facility can open sorting lines, assign labor hours, and schedule quality-control tests before the shift. After each possible scenario is realized, it decides how many tons from each inbound batch to process on each eligible line and how many tons of each clean commodity to sell into buyer contracts.
 
+You are planning one operating shift for a regional materials recovery facility (MRF). The facility receives municipal recycling batches from several collection zones. The same pre-shift staffing and line-opening plan must work across several possible realizations of inbound volume, material mix, labor drag, and buyer demand.
+
 The planning goal is to maximize expected operating margin while protecting the facility against poor-quality storm-week collections and buyer shortfalls.
+
 
 ## Data
 
@@ -45,3 +48,16 @@ Use these row types:
 - `sell`: scenario-specific clean commodity tons sold. Leave `line_id` and `batch_id` blank.
 
 Processing quantities must use the 0.1-ton increment in `config.json`. Sales and staffing values may be decimal. You may omit zero-valued `process` and `sell` rows, but all first-stage rows are required.
+
+## Calculation conventions
+
+A line processing any mixed batch requires at least 3 QC tests; other high-contamination batches require
+2, others 0. This is a maximum requirement across positive assignments, not an additive test count. Apply
+volume_multiplier to line capacity, not available_tons. Each open line needs base_labor_hours once plus
+processed tons × labor_hours_per_ton × labor_multiplier. Check min_open_tons in each scenario.
+
+For each batch-line assignment, clean tons per commodity are processed tons × scenario batch share ×
+recovery_efficiency × recovery_multiplier. Residue is the positive remainder after summing clean tons for
+that assignment. Scale contract floors and caps by demand_multiplier. Deduct fixed, labor and QC costs once from
+expected margin; additionally deduct tail_contract_shortfall_penalty times the maximum scenario sum of
+priority contract shortfalls in tons.

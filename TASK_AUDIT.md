@@ -1,0 +1,55 @@
+# Specification audit · revision 2
+
+The review compared the 30 briefs below and their input tables with each task's
+`tests/evaluate_solution.py` and `tests/reference_metrics.json`. Paths are relative to
+`harbor_tasks/<task>/`. The public rules are in `environment/app/PROBLEM_STATEMENT.md`.
+Source briefs now reproduce the packaged text on export, including previously divergent variants.
+
+**Missing** means a numerical rule or threshold was not specified precisely enough to reproduce.
+**Clarify** means the task benefits from stating an interpretation explicitly; this is not evidence
+of a grader bug. **Checker** identifies an actual change to acceptance. These findings describe
+the contract; the cause of a specific failed submission requires its output and error details.
+
+| Task | Finding | What to check |
+|---|---|---|
+| `IndustryOR_12` | Clarify | Global monthly setup versus plant-level capacity, hygiene floors and resin activity |
+| `IndustryOR_3_medium` | Clarify | Paid workforce versus available labor, sales denominator, monthly windows |
+| `IndustryOR_6` | Clarify | Certification is a horizon supply test, not a separate flow; campaign overrides replace caps |
+| `IndustryOR_6_medium` | Clarify | Capacity scaling, subcontract denominator and unconditional cell costs; source brief was abbreviated |
+| `aerospace_composite_autoclave_scheduling` | Missing (v1) | Area setup, cooling classes, placement margins and fixed batch fee |
+| `airport_gate_assignment` | Missing | Apron coordinates −2 and 11, connection surcharge once per pair |
+| `carbon_aware_compute_scheduling` | Clarify | Per-slot electricity and emissions versus per-job transfer, latency and deferral |
+| `climate_refuge_reserve_selection` | Missing | Scenario factors, feature thresholds and three years of maintenance |
+| `clinical_trial_site_portfolio_selection` | Missing | Startup adjustment, diversity cutoff, recruitment modifiers and pooled equity floor |
+| `coastal_aquaculture_feed_oxygen_planning` | Missing | Oxygen-load coefficient 0.0012 and power multiplier 42 |
+| `cold_chain_locker_capacity_planning` | Missing | Per-module staffing 1.4 or 2 hours |
+| `disaster_relief_prepositioning` | Missing | Disruption threshold, priority multipliers and fractional dispatch charges |
+| `edge_cache_content_placement` | Missing + checker | Latency coefficient 0.0007; accept omitted or explicit zero equivalently, reject fractional cache placement |
+| `front_distribution_center_robust_inventory` | Clarify | Pack versus unit accounting; maximize over scenarios after summing weighted misses |
+| `fuel_tanker_compartment_routing` | Missing | Road scaling, directional fallback and missing cleanout transitions |
+| `green_port_berth_planning` | Clarify | Priority weights, stage versus full-duration energy and service delay caps |
+| `home_healthcare_routing` | Clarify | Waiting after terminal departures, idle time and multiple windows |
+| `industrial_supply_planning` | Clarify | Mode aggregation across both legs, lane rates and unconditional procurement floors |
+| `medical_supply_dro_response` | Missing | Road-specific thresholds, shortage weights and range-based stress |
+| `naloxone_drone_response_network` | Missing | Distance multiplier, pooled queue, risk clock and worst-scenario averaging |
+| `offshore_wind_maintenance` | Clarify | Inclusive downtime and distinct vessel rules for the two credits |
+| `precision_ag_sprayer_tanker_routing` | Missing (v1) | Nozzle factor, fixed reload time and timing of field completion |
+| `private_5g_small_cell_planning` | Missing | Critical bonus, signal valuation and latency threshold |
+| `recycling_mrf_stochastic_sorting_plan` | Missing | QC thresholds by stream and risk, scaling and tail aggregation |
+| `robust_microgrid_islanding_dispatch` | Clarify | End-of-hour storage, cycling costs, reserve and grid-forming contribution |
+| `shared_drone_base_delivery_assignment` | Missing | Six fractional sortie equivalents per battery |
+| `steel_scc_ladle_energy_reschedule` | Missing | Weight factor, cutback, gap cost and vent allowance |
+| `sterile_processing_robust_schedule` | Missing | Heavy threshold, rounded durations and processing, collision and cancellation coefficients |
+| `urban_drainage_mpc_control` | Clarify | Arrival order, initial ramp, first flush and district excess after expectation |
+| `wastewater_sentinel_site_selection` | Clarify | Signal aggregation, binary threshold credit and independent facility reach |
+
+## Interpreting the scores
+
+Only six of these tasks lack a bound: autoclave, tanker, naloxone, sprayer, steel and sterile processing.
+They use the revision 1 no-bound policy. On 22 tasks with a bound close to the reference, the upstream
+gap-based fallback still applies: the allowed loss is strictly less than 1.4 times the recorded gap
+as a fraction of the absolute reference (0.07% for 19 tasks, 0.14% for the two full IndustryOR variants,
+and 0.42% for medical supply). Industrial supply and urban drainage use the reference-to-bound width.
+Report feasibility and objective deviation alongside pass rates.
+The audit changes no data, reference targets or scoring thresholds. A reference replay checks compatibility;
+it does not establish that an agent can infer every rule, since reference solvers may import checker helpers.

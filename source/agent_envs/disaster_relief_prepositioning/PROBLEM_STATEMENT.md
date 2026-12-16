@@ -243,3 +243,17 @@ Use these row types:
 Quantities must be nonnegative decimal numbers. Do not include rows for
 warehouses, zones, items, scenarios, or lanes that are not listed in the public
 data.
+
+## Calculation conventions
+
+A lane with capacity_multiplier below 0.35 requires rough-road or airlift capability. Apply the warehouse
+outbound limit across the entire scenario; lane and fleet limits are per period. Multiply fleet trip
+capacity by the warehouse outbound_multiplier. For cumulative service count both deliveries and emergency
+procurement through the period, against full scenario demand × final service floor × period target
+fraction.
+
+Per load, add base and extra transport cost, fixed_trip_cost / capacity_load, and positive travel hours
+above the response target times late_response_penalty_per_load_hour times the period
+delay_penalty_multiplier. Do not round up trip equivalents. Multiply shortage penalties by 1.40 for
+critical zones, 1.15 for remote and 1 for standard. Add first-stage costs once outside expected recourse
+and its probability-weighted upper-tail mean.

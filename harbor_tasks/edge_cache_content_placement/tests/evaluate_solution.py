@@ -39,15 +39,16 @@ def evaluate(solution_path:Path, env_dir:Path=DEFAULT_ENV_DIR):
             else: errors.append(f"Line {line}: unknown row_type {rt}")
     obj=0.0
     for (s,c),v in cache.items():
-        if v > 1 + tol: errors.append(f"{s},{c} cache value exceeds 1")
+        if abs(v) <= tol:
+            continue
+        if abs(v - 1) > tol:
+            errors.append(f"{s},{c} cache placement must be binary")
         if int(data["contents"][c]["freshness_tier"]) > int(data["sites"][s]["max_freshness_tier_supported"]):
             errors.append(f"{s} does not support freshness tier for {c}")
         obj += float(data["sites"][s]["storage_cost_per_gb"])*float(data["contents"][c]["size_gb"])*v
     for s,row in data["sites"].items():
         used=sum(float(data["contents"][c]["size_gb"])*cache[s,c] for c in data["contents"])
         if used > float(row["cache_capacity_gb"]) + tol: errors.append(f"{s} exceeds cache capacity")
-        fetched=sum(origin[d] for d,r in data["demand"].items() if any((d,s2) in data["elig"] and s2==s for s2 in data["sites"]))
-        if fetched > float(row["max_origin_fetch_gb"]) + 1e9: pass
     for d,row in data["demand"].items():
         total=sum(serve[s,d] for s in data["sites"]) + origin[d]; req=float(row["request_gb"])
         if abs(total-req)>1e-4: errors.append(f"{d} demand balance fails")

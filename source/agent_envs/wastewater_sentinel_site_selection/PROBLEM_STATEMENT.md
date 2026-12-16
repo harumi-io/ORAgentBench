@@ -2,6 +2,8 @@
 
 A city public-health laboratory is expanding its wastewater sentinel network for respiratory, enteric, opioid-marker, and antimicrobial-resistance surveillance. The lab must choose sampling sites before knowing which outbreak scenario will matter next week. Each selected site uses one sampler method and a weekly sample count. The selected network should cover high-risk neighborhoods across scenarios while staying within budget, laboratory throughput, and field crew limits.
 
+You are helping a city public-health laboratory choose a weekly wastewater sentinel monitoring network. The same selected sampling sites, sampler methods, and weekly sample counts must work across several plausible outbreak scenarios with different pathogen targets, sewershed signal decay, and neighborhood risk patterns.
+
 The goal is to maximize expected public-health detection value with an additional reward for a strong worst-scenario coverage floor, net of deployment and weekly operating costs.
 
 ## Data
@@ -38,3 +40,17 @@ site_id,sampler,weekly_samples
 ```
 
 Include one row for each selected site. `sampler` must be one of the sampler methods in `sampler_methods.csv`, and `weekly_samples` must be a nonnegative integer. Do not include duplicate site rows. Zero-sample rows are ignored but still checked for valid IDs and sampler names.
+
+## Calculation conventions
+
+For a tract in each scenario sum weekly samples × coverage_fraction × detection_multiplier ×
+signal_multiplier × decay_multiplier / dilution_factor across linked selected sites. Meeting
+detection_threshold earns the full risk_points, otherwise zero. Multiply high-vulnerability risk points
+by vulnerability_weight, including in both numerator and denominator of their coverage share. A facility
+alert requires a selected composite link with facility_reach = 1; this reach test is separate from the
+signal threshold.
+
+Budget per selected site is setup_cost + deploy_cost + weekly samples × per_sample_cost. Field time is
+field_base_hours plus weekly samples × field_hours_per_sample. Maximize benefit_scale ×
+(probability-weighted score + robust_floor_weight × minimum scenario score) minus cost_scale × total
+budget used.

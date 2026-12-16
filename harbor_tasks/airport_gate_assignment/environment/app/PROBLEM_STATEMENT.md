@@ -256,5 +256,14 @@ Use `assignment_type = gate` when a flight is assigned to a contact gate and
 provide the `gate_id`. Use `assignment_type = apron` when a flight is assigned
 to a remote apron stand and leave `gate_id` blank.
 
+## Calculation conventions
 
+For contact gates charge taxi-in plus taxi-out minutes once per flight. Passenger walking minutes are
+arriving passengers times walk_to_baggage plus departing passengers times walk_to_security. Multiply the
+terminal mismatch penalty by priority_weight. For an apron assignment replace these three terms with the
+fixed remote penalty plus the per-passenger remote penalty on both flows combined.
 
+For connection walks use the preferred terminal for an apron endpoint, with x coordinate -2 for T1 and 11
+otherwise. Use the same-terminal base plus the absolute x difference times walk_minutes_per_grid, adding
+inter-terminal time if terminals differ and the remote extra once if either endpoint is on the apron.
+Charge connection walk and noncritical excess per connecting passenger using the configured rates.

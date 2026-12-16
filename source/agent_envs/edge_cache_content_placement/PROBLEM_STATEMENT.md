@@ -29,3 +29,11 @@ Use `cache` rows to mark content placed at an edge site. A cache row uses `site_
 The cache placement is a fixed-content decision for the planning window: placing an object at a site consumes cache capacity according to the object's size and is useful only when the site supports that object's freshness tier. Demand can be split across eligible edge sites and origin fallback, but the total served amount for each demand record should match the requested volume. Edge service is expected to cover at least the demand-specific target share, while origin fallback remains available for the rest at an origin and backhaul cost.
 
 Serving demand from an edge site should only happen when the content is actually cached at that site and the demand-site pair appears in the eligibility table. The economic goal is to minimize the combined cost of cache storage, edge delivery, latency-sensitive serving, and origin fallback. The data include enough cost and latency information to choose between caching widely, concentrating placement at cheaper sites, or allowing some traffic to remain on origin when edge service is not worth the extra placement cost.
+
+## Calculation conventions
+
+Charge storage_cost_per_gb × size_gb once per cached site-object pair. Each GB served at an eligible edge
+costs serve_cost_per_gb + 0.0007 × latency_ms × the demand row's latency_weight. Each fallback GB costs
+origin_cost_per_gb + backhaul_latency_penalty_per_gb, without latency_weight. The minimum edge service
+fraction applies separately to each demand row. Placement is binary. Origin fallback is per demand,
+not routed through any site; max_origin_fetch_gb is contextual only.

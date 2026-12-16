@@ -52,3 +52,24 @@ Fill the dimension columns naturally for each row type and leave unused dimensio
 Think of this as an integrated production-and-fulfillment plan rather than a simple factory loading exercise. Opening a campaign enables production but brings setup cost and practical batch expectations. Regular and overtime work draw on the same product-cell capabilities but from different labor pools. Internal production consumes material kits; subcontractors provide finished goods and have their own activation and capacity economics. Shipments, backlog, and inventory together describe how demand is served over time.
 
 Some quarters include operational exceptions. Equipment changes, audit windows, supplier qualification timing, certification capacity, and customer-specific eligibility rules are all published as data rather than hidden assumptions. Use those tables to keep the plan operationally plausible while minimizing total cost across production, overtime, materials, setup, subcontracting, supplier activation, inventory holding, and delay compensation.
+
+## Calculation conventions
+
+Use customer_certification_rules.csv for the allowed source lists. The supplier_customer_eligibility.csv
+table is context only; there is no separate supplier-to-customer flow variable. For each cell certification
+row, cap the total regular and overtime units of the listed products at that cell in that quarter.
+
+For both regular and overtime units use processing_hours_per_unit divided by labor_efficiency_multiplier.
+Apply the matching availability factor to each hours budget. The combined campaign limit is
+max_units_per_quarter times regular_capacity_factor, gated by setup. Only in-house units consume BOM
+materials; procure exactly the amount consumed in that quarter. Charge every cell's fixed operating cost
+every quarter, even if idle.
+
+For each product, compare horizon subcontract units with max_horizon_subcontract_share times total
+shipments, not production. For each customer/product, ending backlog equals previous backlog (initially
+zero) plus demand minus shipments. Cap it against current-quarter demand and clear it in the final
+quarter. Window floors apply to shipments in the named quarter as a fraction of that quarter's demand. A
+listed max_units_override replaces the adjusted campaign limit before applying setup. For each customer
+certification rule, sum eligible in-house and subcontract production of the product over the horizon,
+then compare with min_certified_fraction times that customer's horizon shipments. Test each rule
+separately; this is a supply threshold, not a dedicated stock allocation.

@@ -34,3 +34,15 @@ Use:
 - `fulfill` rows for scenario basket fulfillment. Put the scenario and order type in `scenario_id` and `order_type_id`; leave `sku_id` blank.
 
 Values should be nonnegative integer quantities. Include one `stock` row for every SKU. Fulfillment rows with zero value may be omitted.
+
+## Calculation conventions
+
+Stock is in units, not packs. Fragile faces consumed are stock units divided by case_pack times
+fragile_pick_face. Fulfillment counts whole baskets. Within each scenario, sum basket counts times their
+component units against opening stock; do not carry consumption between scenarios. Apply minimum fill per
+order type per scenario.
+
+Maximize expected fulfilled basket_margin less expected lost_sale_penalty per missed basket. Subtract
+holding_cost on all opening units once. Also subtract priority_tail_penalty times the largest scenario
+sum of missed baskets × priority_weight over all order types. The maximum is taken after summing; SKU
+margins are not added separately.
