@@ -45,6 +45,11 @@ the contract; the cause of a specific failed submission requires its output and 
 
 ## Interpreting the scores
 
+The sterile-processing reference solver could not replay: it passed an undefined `env_dir_plan`
+instead of the environment and greedy plan, and referred to an undefined `greedy_plan_eval` when
+selecting that candidate. Both calls now use the actual plan and evaluation. This affects reference
+reproduction, not evaluation of agent submissions against the stored objective.
+
 Only six of these tasks lack a bound: autoclave, tanker, naloxone, sprayer, steel and sterile processing.
 They use the revision 1 no-bound policy. On 22 tasks with a bound close to the reference, the upstream
 gap-based fallback still applies: the allowed loss is strictly less than 1.4 times the recorded gap

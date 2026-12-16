@@ -603,11 +603,11 @@ def build_improved_case_schedule(
             if not initial_eval.get("feasible"):
                 initial_plan = build_case_schedule(data)
         greedy_plan = build_case_schedule(data)
-        greedy_eval, _ = evaluate_case_plan(data, env_dir_plan, scratch_dir / "greedy_seed.csv")
+        greedy_eval, _ = evaluate_case_plan(data, env_dir, greedy_plan, scratch_dir / "greedy_seed.csv")
         if greedy_eval.get("feasible") and (
             not initial_eval.get("feasible") or float(greedy_eval["objective"]) < float(initial_eval["objective"])
         ):
-            initial_plan, initial_eval = greedy_plan_eval
+            initial_plan, initial_eval = greedy_plan, greedy_eval
         best_plan, best_eval = deterministic_case_search(data, env_dir, initial_plan, scratch_dir)
         final_deadline = start_time + max(10.0, time_limit * 0.88)
         if time.time() < final_deadline:
