@@ -117,6 +117,8 @@ def sync_single_task(task_name: str, harbor_dir: Path, dry_run: bool) -> None:
 
     copy_file(tests_dir / "evaluate_solution.py", source_scripts_dir / "evaluate_solution.py", dry_run)
     copy_file(solution_dir / "solve_reference.py", source_scripts_dir / "solve_reference.py", dry_run)
+    if (solution_dir / 'case_seed.csv').exists():
+        copy_file(solution_dir / 'case_seed.csv', source_scripts_dir / 'case_seed.csv', dry_run)
     copy_solution_python_files(solution_dir, source_scripts_dir, dry_run)
     copy_file(tests_dir / "reference_metrics.json", source_eval_dir / "reference_metrics.json", dry_run)
     copy_file(task_dir / "task.toml", source_eval_dir / "harbor_task.toml", dry_run)

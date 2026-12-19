@@ -116,7 +116,7 @@ connections contribute to the objective through passenger-weighted walking time.
 
 ## Objective
 
-The hidden evaluator first checks feasibility. Infeasible plans receive no
+The validator first checks feasibility. Infeasible plans receive no
 numeric score. Among feasible plans, lower score is better:
 
 ```text

@@ -1,4 +1,42 @@
-# Specification audit · revision 2
+# Specification audit · revision 3
+
+The single-step contract now includes the complete public calculation in `PROBLEM_STATEMENT.md`,
+including parsing, tolerances, rounding and error conditions. This covers one-shot consumers that
+read the statement but do not enumerate Python files. The verifier runs its own copy. The public
+code uses the standard library and task data; it contains no reference solver or target. The old
+postprocessor inferred feasibility by parsing numbers from error messages. Only the legacy score
+uses that heuristic now. V3 uses the explicit comparisons in the validator.
+
+`python -m unittest discover -s tests` checks all 99 exported packets against their sources and
+the public validator against the grading copy. Discovery now uses the required statement instead
+of an optional second brief. The exporter previously skipped 48 single-step tasks. Re-exporting
+also preserves the packaged inputs and omits source-only agent settings.
+
+### Specific corrections
+
+| Task | Correction |
+|---|---|
+| Portable battery swap | Depleted inventory carries 35% of charged holding cost. |
+| Curbside reservations | Congestion costs 0.18 × multiplier × dwell minutes. Reject fractional outcomes and nonblank unserved locations. |
+| EV battery recycling | Remanufacturing from markets below 0.74 traceability requires an audit upgrade. |
+| Wildfire evacuation | Backup power is mandatory for medical priority or medical share ≥20%. State class weights, departure buckets and crowding costs. |
+| German OR scheduling | Publish risk and idle costs. Check actual occupancy intervals and sampled PACU demand in the reference model; allow multiple dirty cases after clean cases. |
+| Robotic fulfillment, kidney exchange, green hydrogen | Specify travel and energy, courier failure clipping, and shortfall tolerances respectively. |
+| IndustryOR_26 | Model night recovery and weekly limits by template contract, relief share by pool. |
+| Urban drainage | Stop zero-volume gates from bridging two starts in the reference model. |
+| Sterile processing | Use the validator's cancellation cost. Retain a private first-stage warm start from local search, rebuild all scenario decisions and validate before improvement. |
+| Cycling network | Preserve maximization when regenerating reference metrics. |
+
+### Validation scope
+
+For each task we checked a concrete submission with both the executable statement and the grader.
+The checks compare feasibility and objective, not just the scalar reward. The replay used a mix of
+Docker and native SCIP runs, including retries and solver repairs; it is a set of passing examples,
+not a timed success rate. No reference targets were relaxed. Public validator agreement is not
+independent evidence that every narrative is correct or that a model will solve the task unaided.
+Re-run the model for a prompt comparison. Use the revision 2 tag for exact historical checker behavior.
+
+## Specification audit · revision 2
 
 The review compared the 30 briefs below and their input tables with each task's
 `tests/evaluate_solution.py` and `tests/reference_metrics.json`. Paths are relative to

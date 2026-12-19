@@ -123,8 +123,7 @@ Start with:
 - `data/scenarios.csv`
 - `data/scenario_hourly.csv`
 
-The hidden evaluator is not mounted inside this public agent environment. Build
-your own checks from the data files and record the checks in
+Use the public validator below and record your checks in
 `submissions/solve_log.md`.
 
 ## Required Output

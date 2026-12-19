@@ -1,79 +1,133 @@
 # Problem Statement
 
+You are an optimization agent helping Metro Bistro plan five dinner tray menus
+and kitchen prep batches for a community meal program.
+
 ## Industrial Context
 
-Metro Bistro prepares dinner trays for a community meal program. The original
-seed problem is a one-meal food choice model: select protein and vegetable
-amounts to maximize protein while staying within a budget and meal-weight limit,
-and include enough vegetable variety. This hard version keeps that nutrition
-planning core and expands it into a five-day kitchen prep and sourcing plan.
+Metro Bistro prepares dinner trays for a community meal program from Monday
+through Friday. The kitchen must design nutritious daily menus, schedule prep
+batches, manage short-term prepared inventory, coordinate supplier receiving,
+and respect kitchen capacity limits.
 
-The kitchen plans Monday through Friday menus. Food is measured in 100 gram
-service units. For each day and ingredient, the planner decides how many units
-are served, how many are prepared or received, and how many prepared units are
-carried at the end of the day.
+Food quantities are measured in 100 gram service units. For each day and
+ingredient, the planner decides how many units are served on the tray, how many
+units are prepared or received, and how many prepared units are carried at the
+end of the day for later use.
 
-The objective is to maximize total protein grams served across the five menus.
+The plan should create feasible five-day menus that meet daily meal composition
+requirements, use available prep capacity responsibly, follow supplier and
+receiving constraints, and maximize the total protein grams served across all
+menus.
+
+## Objective Definition
+
+The objective is to maximize total protein served over the five-day planning
+horizon.
+
+Protein contribution comes from the ingredients served on each daily dinner
+tray. Prep, sourcing, budget, capacity, carryover, supplier, and menu-variety
+rules limit which combinations of ingredients can be used and how much can be
+served.
 
 ## Data Dictionary
 
-`data/config.json` gives solver tolerance, weekly budget, menu-variety
-requirements, seafood and plant-protein day rules, maximum active prep stations
-per day, and the required solution schema.
+`data/config.json` provides solver tolerance, weekly budget, menu-variety
+requirements, seafood and plant-protein day rules, the daily limit on active
+prep stations, and the required solution schema.
 
-`data/days.csv` gives day order, daily prep budget, and tray weight range.
+`data/days.csv` defines the Monday-through-Friday planning calendar, daily prep
+budget, and acceptable tray-weight range.
 
 `data/ingredient_catalog.csv`, `data/ingredient_nutrition.csv`,
 `data/ingredient_costs.csv`, `data/ingredient_limits.csv`, and
-`data/prep_station_assignments.csv` describe each ingredient, its protein,
-prep cost, daily and weekly limits, and prep station.
+`data/prep_station_assignments.csv` describe the available ingredients, their
+nutrition values, prep costs, daily and weekly usage limits, and assigned prep
+stations.
 
-`data/prep_lifecycle.csv` identifies which ingredients may be carried over and
-the maximum end-of-day carryover units.
+`data/prep_lifecycle.csv` identifies which ingredients may be carried over from
+one day to a later day and gives the maximum allowed end-of-day carryover.
 
-`data/day_ingredient_overrides.csv` can forbid or tighten ingredient use on
-specific days.
+`data/day_ingredient_overrides.csv` provides day-specific ingredient
+restrictions, including cases where an ingredient is forbidden or has a tighter
+usage limit on a particular day.
 
-`data/prep_capacity.csv` gives station capacity by day. `data/prep_shift_rules.csv`
-adds minimum open-station loads. `data/allergen_notes.csv` and
-`data/allergen_cleaning_rules.csv` identify major-allergen prep families whose
-station cleanout buffers consume station capacity. The daily maximum number of
-open stations is stored in `config.json`.
+`data/prep_capacity.csv` gives daily prep capacity by station.
+`data/prep_shift_rules.csv` gives minimum load requirements for stations that
+are opened. `data/allergen_notes.csv` and `data/allergen_cleaning_rules.csv`
+identify major-allergen prep families and the cleanout buffers that consume
+station capacity when those allergen families are prepped.
 
-`data/supplier_catalog.csv` maps ingredients to suppliers. `data/supplier_contracts.csv`
-sets supplier weekly minimum order quantities, maximum weekly quantities, and
-maximum delivery/prep days if the supplier is used.
-`data/supplier_receiving_windows.csv` and `data/receiving_capacity.csv` give
-day-specific supplier receiving windows, per-supplier day limits, and
-storage-zone dock capacity.
+`data/supplier_catalog.csv` maps ingredients to suppliers.
+`data/supplier_contracts.csv` defines supplier-level weekly minimums, weekly
+maximums, and limits on the number of delivery or prep days if a supplier is
+used.
+
+`data/supplier_receiving_windows.csv` and `data/receiving_capacity.csv` describe
+which suppliers may be received on which days, the maximum daily receiving
+volume by supplier, and storage-zone dock capacity.
 
 Context tables such as `historical_menu_feedback.csv` support operational
-interpretation but are not hidden constraints.
+interpretation but do not introduce hidden feasibility rules.
 
 ## Business Rules
 
-Each served menu must fit the daily tray-weight range and include enough protein
-types, vegetable types, green vegetables, and warm-color vegetables. No single
-protein ingredient may dominate the tray.
+Each daily dinner tray must stay within the required tray-weight range. The menu
+must include enough variety across protein types, vegetable types, green
+vegetables, and warm-color vegetables. No single protein ingredient may dominate
+the tray.
 
-Daily prep batches must respect ingredient availability, day-specific
-overrides, batch minimums, ingredient maximums, prep-station capacities, and
-the daily limit on how many prep stations are opened. If a station is opened,
-it must carry at least the minimum load in `prep_shift_rules.csv`. When a
-major-allergen family is prepped on a station with a cleanout rule, the listed
-cleanout buffer also consumes that station's daily capacity.
+Daily prep must respect ingredient availability, ingredient-specific limits,
+day-specific overrides, batch minimums, and prep-station capacity. A prep
+station can be used only within its available daily capacity, and the number of
+open stations on a day cannot exceed the configured daily limit.
 
-Prepared inventory must balance across days. Monday begins with no prepared
-carryover. End-of-day carryover equals previous carryover plus prep minus
-servings. Some ingredients may not be carried over at all, and all Friday
-carryover must be zero.
+If a prep station is opened, it must carry at least its required minimum load.
+When a major-allergen ingredient family is prepped on a station with a cleanout
+rule, the required cleanout buffer consumes part of that station’s daily
+capacity.
 
-Weekly ingredient service limits, weekly appearance-day limits, seafood-day
-requirements, and plant-protein-day requirements must be satisfied. Supplier
-contract rules apply to weekly prep quantities inferred from each ingredient's
-supplier. Prep quantities also imply supplier receiving on that day, so they
-must fit the public receiving windows, per-supplier day maximums, and
-storage-zone dock capacities.
+Prepared inventory is tracked across days. Monday begins with no prepared
+carryover. At the end of each day, carryover reflects previous carryover plus
+that day’s prep or receiving, minus that day’s servings. Some ingredients cannot
+be carried over at all, and all prepared carryover must be cleared by the end of
+Friday.
 
-Submit the highest-protein feasible five-day menu and prep plan using the
-required CSV schema.
+The weekly plan must satisfy ingredient-level service limits, limits on the
+number of days an ingredient may appear, seafood-day requirements, and
+plant-protein-day requirements.
+
+Supplier rules apply to the weekly prep quantities associated with each
+supplier’s ingredients. If a supplier is used, its weekly minimum and maximum
+order requirements must be respected, along with any limit on the number of
+delivery or prep days.
+
+Prep quantities imply supplier receiving activity on the same day. Receiving
+must fit the allowed supplier receiving windows, per-supplier daily maximums,
+and storage-zone dock capacities.
+
+The final submission should provide the highest-protein feasible five-day menu
+and kitchen prep plan using the required CSV schema.
+
+## Required Output
+
+Create:
+
+- `submissions/solution.csv`
+- `submissions/model.md`
+- `submissions/solve_log.md`
+
+Your `solution.csv` must use this exact schema:
+
+```csv
+variable,day,ingredient,quantity
+```
+
+Allowed variables are:
+
+- `serving`: 100 gram units served on that day's tray.
+- `prep`: 100 gram units prepared or received for that ingredient on that day.
+- `carryover`: end-of-day prepared units held for a later service day.
+
+Quantities must be whole numbers. Rows with zero quantities are allowed but not
+required.

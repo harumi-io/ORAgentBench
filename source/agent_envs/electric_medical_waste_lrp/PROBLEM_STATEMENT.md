@@ -1,3 +1,13 @@
+# Agent Brief: Electric Medical Waste Location-Routing
+
+You are helping a regional healthcare logistics team plan one day of infectious
+medical-waste collection with electric vehicles. The public data gives clinics,
+EVs, treatment facilities, charging stations, and a directed urban travel-energy
+matrix. The plan must collect every clinic's red-bag and yellow-bag waste,
+respect clinic service windows, unload at compatible treatment facilities, keep
+hazardous waste from riding too long, and manage EV battery state with partial
+charging when needed.
+
 # Electric Medical Waste Location-Routing
 
 A healthcare logistics contractor must plan one collection day for infectious
@@ -83,9 +93,20 @@ Service and active charging add elapsed time but no exposure. Multiply total exp
 - `travel_energy_arcs.csv`: directed travel time, distance, empty-trip energy,
   population-risk index, and loaded-curfew flag between nodes.
 
-## Submission Schema
+Use the public validator below and record your checks in
+`submissions/solve_log.md`.
 
-Submit `submissions/solution.csv` with exactly these columns:
+## Required Output
+
+Create these artifacts under `submissions/`:
+
+- `model.md`: your interpretation of the planning problem and the method you used.
+- `solve.py`: a script that creates the submitted route plan from the public data.
+- `solution.csv`: the route-event table described below.
+- `solve_log.md`: commands run, solver or heuristic status, objective estimate,
+  and feasibility checks.
+
+The `solution.csv` file must have exactly these columns:
 
 ```csv
 row_type,vehicle_id,sequence,node_id,clinic_id,facility_id,charger_id,charge_kwh

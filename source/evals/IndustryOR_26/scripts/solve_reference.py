@@ -141,13 +141,13 @@ def build_model(env_dir: Path = DEFAULT_ENV_DIR) -> tuple[Model, dict, dict]:
             x[row["from_day"], template, pool]
             for template, template_row in data["templates"].items()
             for pool, pool_row in data["labor_pools"].items()
-            if pool_row["contract_type"] == "REGULAR" and template_covers(data, template, row["late_period_id"])
+            if template_row["contract_type"] == "REGULAR" and template_covers(data, template, row["late_period_id"])
         )
         early = quicksum(
             x[row["to_day"], template, pool]
             for template, template_row in data["templates"].items()
             for pool, pool_row in data["labor_pools"].items()
-            if pool_row["contract_type"] == "REGULAR" and template_row["start_period_id"] in start_periods
+            if template_row["contract_type"] == "REGULAR" and template_row["start_period_id"] in start_periods
         )
         model.addCons(
             late + early <= f(row, "max_regular_staff_combined"),
@@ -160,7 +160,7 @@ def build_model(env_dir: Path = DEFAULT_ENV_DIR) -> tuple[Model, dict, dict]:
             for day in data["days"]
             for template, template_row in data["templates"].items()
             for pool, pool_row in data["labor_pools"].items()
-            if template_row["role_id"] == row["role_id"] and pool_row["contract_type"] == row["contract_type"]
+            if template_row["role_id"] == row["role_id"] and template_row["contract_type"] == row["contract_type"]
         )
         model.addCons(expr >= f(row, "min_assignments"), name=f"weekly_min[{row['role_id']},{row['contract_type']}]")
         model.addCons(expr <= f(row, "max_assignments"), name=f"weekly_max[{row['role_id']},{row['contract_type']}]")

@@ -1,7 +1,4 @@
 {
-  "environment_name": "IndustryOR_3",
-  "source_dataset": "data/IndustryOR_fixedV2.jsonl",
-  "source_record_id": 3,
   "planning_horizon_months": 12,
   "regular_hours_per_worker_month": 160,
   "max_overtime_hours_per_worker_month": 20,

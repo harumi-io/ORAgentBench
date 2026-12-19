@@ -1,3 +1,7 @@
+# Agent Brief: Heatwave Cooling Center Resource Plan
+
+You are helping a city emergency-management office choose cooling centers and allocate scarce heatwave-response resources. Read `/app/PROBLEM_STATEMENT.md` and every file under `/app/data/`, build an optimization model, and submit the required files under `/app/submissions`.
+
 # Heatwave Cooling Center Resource Plan
 
 A city is preparing for a three-day extreme heat alert. It can open a subset of candidate cooling centers, assign vulnerable residents from each neighborhood to feasible centers, and place limited resources such as staff teams, water pallets, cooling buses, and medical kits.

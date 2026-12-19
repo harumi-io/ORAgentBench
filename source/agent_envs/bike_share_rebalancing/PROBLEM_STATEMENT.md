@@ -118,7 +118,7 @@ same neighborhood.
 
 ## Objective
 
-The hidden evaluator first checks feasibility. If a submitted plan violates the
+The validator first checks feasibility. If a submitted plan violates the
 feasibility rules, it receives no numeric score.
 
 Among feasible plans, a lower score is better. The score combines the following
@@ -242,5 +242,3 @@ each vehicle using positive integer `stop_sequence` values starting at 1.
 At least one of the two deltas must be nonzero on every submitted stop.
 
 Times are minutes after midnight.
-
-

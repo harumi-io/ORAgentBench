@@ -11,7 +11,7 @@
   "generated_at": "2026-05-21T17:04:45.808215+00:00",
   "mip_gap": 0.0005,
   "objective_sense": "minimize",
-  "quality_formula": "clip(2 + 24 * signed_improvement / max(abs(R), 1e-8), 0, 2)",
+  "quality_formula": "clip(2 - 24 * round(-signed_improvement / max(abs(R), 1e-8), 12), 0, 2)",
   "reference_objective": 15468.610262049602,
   "reference_objective_source": "objective",
   "solution_path": "reference_solutions/electric_medical_waste_lrp_reference_solution.csv",

@@ -1,3 +1,9 @@
+# Agent Brief
+
+Plan a 2026 marine-fuel procurement and voyage fuel-allocation program for a liner carrier subject to FuelEU-style carbon-intensity pressure, EU ETS exposure, uncertain fuel prices, and port-level supply limits.
+
+Read `/app/PROBLEM_STATEMENT.md` and every table in `/app/data`. Create `/app/submissions/model.md`, `/app/submissions/solve.py`, `/app/submissions/solve_log.md`, and `/app/submissions/solution.csv`.
+
 # Maritime FuelEU Bunker Blending LP
 
 ## Planning setting
@@ -42,5 +48,3 @@ Allowed row types:
 - `spot`: scenario spot purchase in tonnes. Fill `scenario_id`, `month`, `port_id`, and `fuel_id`; leave `voyage_id` blank.
 - `burn`: scenario voyage fuel energy in MWh. Fill `scenario_id`, `month`, `port_id`, `voyage_id`, and `fuel_id`.
 - `shore_power`: scenario shore-power energy in MWh. Fill `scenario_id`, `month`, `port_id`, and `voyage_id`; leave `fuel_id` blank.
-
-You may omit zero-valued rows. Values must be nonnegative numeric quantities.

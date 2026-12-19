@@ -35,3 +35,7 @@ row_type,job_id,curb_id,slot_id,value
 ```
 
 Use `assignment` rows for selected curb-slot reservations with value `1`. Use `unserved` rows for jobs left unserved; unserved rows must leave `curb_id` and `slot_id` blank and use value `1`. Omit zero-valued rows.
+
+## Calculation conventions
+
+For each visit add handling_cost, permit_cost_per_visit, walk_minutes × packages × walk_cost_per_package_minute, 0.18 × congestion_multiplier × dwell_minutes, and slots after earliest × priority_weight × lateness_cost_per_priority_slot. An unserved job costs unserved_penalty × priority_weight.

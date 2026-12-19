@@ -15,6 +15,10 @@ specified fraction of probability mass may concentrate on the most expensive
 observed stress scenario. This rewards plans that do not look cheap only under
 the average case.
 
+You are planning a six-day regional fuel replenishment and response policy for
+a downstream petroleum distributor. Work only with the files in `/app/data` and
+submit artifacts under `/app/submissions`.
+
 ## Data
 
 All data are in `/app/data`.
@@ -75,6 +79,19 @@ available at the end of every day, so a policy that drains a depot to satisfy a
 single scenario will fail validation.
 
 ## Submission Schema
+Required outputs:
+
+- `/app/submissions/model.md`: your mathematical modeling notes and main
+  assumptions.
+- `/app/submissions/solve.py`: a script that builds the solution from the
+  public data.
+- `/app/submissions/solution.csv`: the replenishment and scenario-response
+  policy in the required schema.
+- `/app/submissions/solve_log.md`: commands run, solver or heuristic status,
+  objective if available, and validation checks.
+
+The score rewards feasible policies with low regular terminal-to-depot
+replenishment cost and low distributionally robust scenario cost.
 
 Write `/app/submissions/solution.csv` with exactly these columns:
 

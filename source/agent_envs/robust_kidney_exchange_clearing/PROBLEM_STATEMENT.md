@@ -1,4 +1,6 @@
 # Robust Kidney Exchange Clearing
+You are supporting a regional kidney exchange program preparing one quarterly
+clearing run.
 
 ## Planning Goal
 
@@ -147,3 +149,7 @@ Create `submissions/solution.json` with this top-level structure:
 Use any stable string identifiers for `cycle_id` and `chain_id`. Include every
 selected cycle and chain. Omit empty lists only if no structure of that type is
 selected.
+
+## Calculation conventions
+
+Multiply edge failure_probability by the scenario failure_multiplier. Add long_courier_additive only for travel_hours > 4.5. Clip the resulting failure probability to [0.02, 0.86] before subtracting it from one.

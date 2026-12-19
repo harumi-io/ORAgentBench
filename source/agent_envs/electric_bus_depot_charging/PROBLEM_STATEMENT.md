@@ -89,7 +89,7 @@ session reaches the end of the planning horizon.
 
 ## Objective
 
-The hidden evaluator first checks feasibility. Infeasible plans receive no
+The validator first checks feasibility. Infeasible plans receive no
 numeric score. Among feasible plans, lower score is better. The score includes:
 
 - hourly electricity purchase cost;

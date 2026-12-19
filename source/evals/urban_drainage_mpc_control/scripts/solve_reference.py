@@ -11,7 +11,7 @@ from typing import Any
 
 from pyscipopt import Model, quicksum
 
-from evaluate_solution import DEFAULT_ENV_DIR, EPS, evaluate_solution, integer, load_data, number, outfall_id, truthy
+from evaluate_solution import DEFAULT_ENV_DIR, evaluate_solution, integer, load_data, number, outfall_id, truthy
 
 
 def build_model(data: dict[str, Any], time_limit: float, mip_gap: float, quiet: bool) -> tuple[Model, dict[str, Any]]:
@@ -55,9 +55,10 @@ def build_model(data: dict[str, Any], time_limit: float, mip_gap: float, quiet: 
                     name=f"move[{scenario_id},{slot},{control_id}]",
                 )
                 model.addCons(v[(scenario_id, slot, control_id)] <= max_allowed * active[(scenario_id, slot, control_id)])
-                min_positive = number(control, "min_positive_volume_ml")
-                if min_positive > EPS:
-                    model.addCons(v[(scenario_id, slot, control_id)] >= min_positive * active[(scenario_id, slot, control_id)])
+                # The validator treats volumes at or below tolerance as off.
+                # A zero-flow gate must not bridge two runs to avoid a start.
+                min_positive = max(number(control, "min_positive_volume_ml"), 2 * float(config["feasibility_tolerance"]))
+                model.addCons(v[(scenario_id, slot, control_id)] >= min_positive * active[(scenario_id, slot, control_id)])
                 if control["to_node"] in data["basins"] and slot + integer(control, "travel_delay_slots") >= horizon:
                     model.addCons(v[(scenario_id, slot, control_id)] == 0.0, name=f"arrival_horizon[{scenario_id},{slot},{control_id}]")
                 prev_v = 0.0 if slot == 0 else v[(scenario_id, slot - 1, control_id)]

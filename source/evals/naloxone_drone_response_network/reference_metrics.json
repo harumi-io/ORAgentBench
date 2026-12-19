@@ -11,7 +11,7 @@
   "generated_at": "2026-05-24T12:53:09Z",
   "mip_gap": 0.0005,
   "objective_sense": "minimize",
-  "quality_formula": "clip(2 + 24 * signed_improvement / max(abs(R), 1e-8), 0, 2)",
+  "quality_formula": "clip(2 - 24 * round(-signed_improvement / max(abs(R), 1e-8), 12), 0, 2)",
   "reference_objective": 139170.69611067677,
   "reference_objective_source": "objective",
   "solution_path": "reference_solutions/naloxone_drone_response_network_reference_solution.csv",

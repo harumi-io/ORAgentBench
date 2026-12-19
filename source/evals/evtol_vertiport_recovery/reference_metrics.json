@@ -10,7 +10,7 @@
   "generated_at": "2026-05-16T22:06:56.538443+00:00",
   "mip_gap": 0.0005,
   "objective_sense": "maximize",
-  "quality_formula": "clip(2 + 24 * signed_improvement / max(abs(R), 1e-8), 0, 2)",
+  "quality_formula": "clip(2 - 24 * round(-signed_improvement / max(abs(R), 1e-8), 12), 0, 2)",
   "reference_objective": -4664.178186956522,
   "reference_objective_source": "profit",
   "solution_path": "/private/tmp/oragentbench_reference_solutions/evtol_vertiport_recovery_reference_solution.csv",

@@ -37,10 +37,19 @@ limits, channel contract minimums, product fill-rate targets, inventory
 conservation from initial stock plus supply minus sales, and total warehouse
 space for ending inventory.
 
-## Submission Schema
+## Required Output
 
-Submit `submissions/solution.csv` with exactly these columns:
+Create:
+
+- `submissions/solution.csv`
+- `submissions/model.md`
+- `submissions/solve_log.md`
+
+Your `solution.csv` must use this exact schema:
 
 ```csv
 variable,product,channel,quantity
 ```
+
+Allowed variables are `production`, `outsourcing`, `sales`, and `inventory`.
+Use a blank `channel` for every variable except `sales`.

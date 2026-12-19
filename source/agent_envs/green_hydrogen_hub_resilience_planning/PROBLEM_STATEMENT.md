@@ -196,3 +196,6 @@ Create these artifacts under `submissions/`:
 - `solve_log.md`: commands run, solver status, objective or score if known, and
   validation notes.
 
+## Calculation conventions
+
+Critical customers may have at most 0.01 kg hourly shortfall. The hourly shortfall limit for every customer is demand × max_hourly_shortfall_fraction plus 0.05 kg tolerance. Demand balance uses max(0.05, tolerance × max(1, demand)).

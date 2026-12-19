@@ -54,3 +54,7 @@ Also write the required model, solver, and solve-log artifacts described in `/ap
 A feasible plan should read like a daily operations ledger. For each kiosk and day, charged inventory begins from the previous day's carried stock, then increases through deliveries and onsite charging, and decreases through served swaps. Depleted inventory begins from the previous day's carried stock, increases when swaps are served, and decreases through depot pickup and onsite charging.
 
 Service should be protected first: unmet demand is allowed only within the published service floor and carries the listed penalty. Logistics decisions must fit both the depot-wide delivery and pickup pools and the kiosk-day local limits. Onsite charging is attractive when transport is expensive or depleted stock is high, but it must stay within charger and energy availability. Ending inventories should stay inside their separate charged/depleted capacities and will drive holding cost in the objective.
+
+## Calculation conventions
+
+Charge holding_cost_per_battery × (ending charged inventory + 0.35 × ending depleted inventory) at each kiosk each day.
