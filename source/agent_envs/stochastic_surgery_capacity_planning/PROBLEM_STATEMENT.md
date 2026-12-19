@@ -1,4 +1,16 @@
 # Stochastic Surgery Capacity Planning
+The hospital has a medium-sized weekly elective list, a fixed set of available
+OR blocks, primary surgeon availability, daily anesthesia-team limits,
+pediatric and cardiac-capable rooms, shared specialty equipment pools, a
+time-bucketed PACU, and downstream ward and ICU limits. Emergency cases are not scheduled by you, but the hospital has
+supplied weighted stress scenarios that consume room time, PACU space, and
+recovery beds. Your submitted elective schedule will be scored by its fixed
+planning cost plus expected and tail-risk operating cost across those scenarios.
+
+You are helping a perioperative planning team choose which elective surgeries
+to run in next week's operating-room blocks. The hospital wants a plan that is
+valuable in normal conditions and still resilient when case durations and
+same-day emergency arrivals differ from the forecast.
 
 ## Planning Goal
 
@@ -233,6 +245,13 @@ case,S001,D1_OR1,1,15,schedule
 case,S002,D1_OR1,2,250,schedule
 case,S036,,,,defer
 ```
+
+Use one row for every case in `data/surgery_cases.csv`. For scheduled cases,
+set `decision` to `schedule`, provide a valid `block_id`, give a positive
+integer `sequence` within that block, and provide `start_minute` as the planned
+case start measured from the beginning of that block's day. For deferred cases,
+set `decision` to `defer` and leave `block_id`, `sequence`, and `start_minute`
+blank.
 
 For scheduled cases, leave no blank `block_id`, `sequence`, or `start_minute`.
 For deferred cases, leave `block_id`, `sequence`, and `start_minute` blank. Do

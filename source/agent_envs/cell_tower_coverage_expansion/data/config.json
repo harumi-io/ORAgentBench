@@ -15,7 +15,5 @@
     "demand_areas": 56,
     "interference_pairs": 22
   },
-  "seed_dataset": "OptMATH_Bench_166.jsonl",
-  "seed_line": 55,
   "signal_value_multiplier": 0.004
 }

@@ -217,3 +217,7 @@ assign,MON,LEAD_14_8H,REGULAR_CORE,1
 ```
 
 Each assignment row must identify the labor pool used for that staffed shift.
+
+## Calculation conventions
+
+For night recovery and weekly role/contract limits, classify assignments by the shift template’s contract_type. For the relief share use the labor pool’s contract_type. These can differ for the same assignment.

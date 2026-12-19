@@ -6,6 +6,13 @@ must decide which requests to image before the actual cloud and downlink
 disruption scenario is known. After a scenario is realized, it can adapt the
 downlink plan using the observed imagery that is onboard each satellite.
 
+You are helping an Earth-observation mission operations team plan a short
+disaster-response horizon. Several agile satellites can image flood, wildfire,
+storm-surge, urban-damage, river, and landslide requests, store the imagery
+onboard, and downlink it through a small ground-station network. The exact cloud
+and station-disruption scenario is unknown when the imaging plan is chosen, but
+the downlink plan can adapt after the scenario is known.
+
 The goal is to maximize response value after observation cost, downlink cost,
 critical-request penalties, and tail-risk exposure are considered. A request is
 valuable only in scenarios where its image is usable and its complete data volume
@@ -91,13 +98,26 @@ cost and a weighted tail-risk loss. Scenario profit includes delivered image
 value, stereo-pair bonuses, downlink cost, and penalties for usable critical
 requests that were not delivered.
 
-## Submission Schema
+## Required Output
 
-Write `submissions/solution.csv` with exactly:
+Create these artifacts under `submissions/`:
+
+- `model.md`: a plain-language explanation of the first-stage observation plan,
+  scenario downlink recourse, storage, energy, thermal handling, ingest
+  capacity, service floors, and risk treatment.
+- `solve.py`: the script used to create the submitted policy.
+- `solution.csv`: the observation and scenario downlink policy.
+- `solve_log.md`: commands run, solver status, objective or score if available,
+  and validation checks.
+
+The `solution.csv` file must have exactly these columns:
 
 ```csv
 row_type,scenario_id,satellite_id,slot,request_id,ground_station,mode,quantity
 ```
+
+Use `observe` rows for first-stage imaging decisions. Use `downlink` rows for
+scenario-specific data transfers.
 
 For an observation:
 

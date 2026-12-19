@@ -11,7 +11,7 @@
   "generated_at": "2026-05-21T17:18:24.965538+00:00",
   "mip_gap": 0.0005,
   "objective_sense": "minimize",
-  "quality_formula": "clip(2 + 24 * signed_improvement / max(abs(R), 1e-8), 0, 2)",
+  "quality_formula": "clip(2 - 24 * round(-signed_improvement / max(abs(R), 1e-8), 12), 0, 2)",
   "reference_objective": 314923.52011595364,
   "reference_objective_source": "objective",
   "solution_path": "reference_solutions/aerospace_composite_autoclave_scheduling_reference_solution.json",

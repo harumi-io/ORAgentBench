@@ -12,7 +12,7 @@
     "Reference objective is used as the quality anchor; no valid global upper bound is claimed for this heuristic/nonlinear scenario formulation."
   ],
   "objective_sense": "maximize",
-  "quality_formula": "if no valid global bound, anchor quality at the reference objective; improvements are clipped to the maximum quality score",
+  "quality_formula": "clip(2 - 24 * round(-signed_improvement / max(abs(R), 1e-8), 12), 0, 2)",
   "reference_objective": 216495021.89352,
   "reference_objective_source": "objective",
   "solution_path": "reference_solutions/cycling_network_design_reference_solution.json",

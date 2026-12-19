@@ -5,8 +5,17 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from scripts.summarize_gaps import summarize
+
 
 class ScoringTest(unittest.TestCase):
+    def test_rates_include_infeasible_attempts_but_loss_does_not(self):
+        report = summarize([(1, -0.01, True), (1, 0.03, False), (0, None, False)])
+        self.assertAlmostEqual(report['mean_relative_loss'], 0.01)
+        self.assertEqual(report['within_1pct_rate'], 1 / 3)
+        self.assertEqual(report['within_5pct_rate'], 2 / 3)
+        self.assertEqual(report['legacy_pass_rate'], 1 / 3)
+
     def test_grade(self):
         tasks = Path(__file__).resolve().parents[1] / 'harbor_tasks'
         with tempfile.TemporaryDirectory() as tmp:
@@ -26,6 +35,13 @@ class ScoringTest(unittest.TestCase):
                     (root / 'reference_metrics.json').write_text(json.dumps(ref))
                     (root / 'evaluation.json').write_text(json.dumps({'feasible': feasible, 'objective': sign * cost}))
                     subprocess.run([sys.executable, '-c', code], cwd=root, check=True)
-                    score = json.loads((root / 'reward.json').read_text())['quality']
-                    self.assertAlmostEqual(score, expected)
-                    self.assertEqual(score > 0.8, expected > 0.8)
+                    details = json.loads((root / 'reward_details.json').read_text())
+                    self.assertAlmostEqual(details['v2_quality'], expected)
+                    self.assertEqual(details['v2_pass'], expected > 0.8)
+                    self.assertEqual(details['quality'] > 0.8, feasible and cost < 105)
+                    self.assertEqual(details['within_1pct'], feasible and cost < 101)
+                    self.assertEqual(details['within_5pct'], feasible and cost < 105)
+                    if feasible:
+                        self.assertAlmostEqual(details['relative_loss'], (cost - 100) / 100)
+                    else:
+                        self.assertIsNone(details['relative_loss'])

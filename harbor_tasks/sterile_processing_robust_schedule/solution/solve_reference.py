@@ -20,6 +20,7 @@ from evaluate_solution import (
     DEFAULT_ENV_DIR,
     REQUIRED_COLUMNS,
     batch_timing,
+    cancellation_cost,
     evaluate,
     f,
     flag,
@@ -197,9 +198,7 @@ def case_model_components(data: dict[str, Any]) -> tuple[Model, list[dict[str, A
     objective_terms = []
     for case_id, case in data["cases"].items():
         scheduled = quicksum(x[idx] for idx in by_case.get(case_id, []))
-        cancel_penalty = f(case, "cancel_penalty")
-        if flag(case, "mandatory"):
-            cancel_penalty += float(data["config"]["unserved_case_penalty_floor"])
+        cancel_penalty = cancellation_cost(case, data["config"])
         objective_terms.append(cancel_penalty * (1.0 - scheduled))
     for idx, option in enumerate(options):
         case = data["cases"][option["case_id"]]
@@ -291,8 +290,8 @@ def rough_placement_gain(data: dict[str, Any], case_id: str, room_id: str, start
     end = start + f(case, "duration_min") + max(f(case, "turnover_min"), f(room, "turnover_buffer_min"))
     delay = max(0.0, start - f(case, "target_start_min"))
     overtime = max(0.0, end - f(room, "close_min"))
-    gain = f(case, "cancel_penalty") - delay * f(case, "delay_penalty_per_min") - overtime * f(data["config"], "room_overtime_weight")
-    return gain - sum(f(data["cases"][case], "cancel_penalty") for case in removed)
+    gain = cancellation_cost(case, data["config"]) - delay * f(case, "delay_penalty_per_min") - overtime * f(data["config"], "room_overtime_weight")
+    return gain - sum(cancellation_cost(data["cases"][cid], data["config"]) for cid in removed)
 
 
 def count_scheduled(plan: dict[str, dict[str, Any]]) -> int:
@@ -334,7 +333,7 @@ def prune_to_evaluator_feasible(
         remove_case = min(
             offenders,
             key=lambda case_id: (
-                f(data["cases"][case_id], "cancel_penalty"),
+                cancellation_cost(data["cases"][case_id], data["config"]),
                 -f(data["cases"][case_id], "duration_min"),
                 case_id,
             ),
@@ -349,6 +348,7 @@ def deterministic_case_search(
     env_dir: Path,
     initial_plan: dict[str, dict[str, Any]],
     scratch_dir: Path,
+    deadline: float,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     best_plan = deepcopy(initial_plan)
     scratch_path = scratch_dir / "case_search_solution.csv"
@@ -357,6 +357,8 @@ def deterministic_case_search(
         return best_plan, best_eval
 
     for iteration in range(10):
+        if time.time() >= deadline:
+            break
         scheduled = [case_id for case_id, row in best_plan.items() if row["scheduled"]]
         unscheduled = [case_id for case_id, row in best_plan.items() if not row["scheduled"]]
         moves: list[tuple[float, str, str, str, int, tuple[str, ...]]] = []
@@ -385,6 +387,8 @@ def deterministic_case_search(
         moves.sort(reverse=True)
         improved: tuple[float, dict[str, dict[str, Any]], dict[str, Any]] | None = None
         for _rough, _kind, case_id, room_id, start, removed_cases in moves[:450]:
+            if time.time() >= deadline:
+                break
             trial = deepcopy(best_plan)
             for removed in removed_cases:
                 trial[removed] = {"scheduled": 0, "room_id": "", "start_min": ""}
@@ -509,7 +513,7 @@ def destroy_repair_case_search(
     ranked_removals = sorted(
         scheduled,
         key=lambda case_id: (
-            f(data["cases"][case_id], "cancel_penalty") / max(f(data["cases"][case_id], "duration_min"), 1.0),
+            cancellation_cost(data["cases"][case_id], data["config"]) / max(f(data["cases"][case_id], "duration_min"), 1.0),
             f(data["cases"][case_id], "duration_min"),
             case_id,
         ),
@@ -589,27 +593,19 @@ def build_improved_case_schedule(
     start_time = time.time()
     with tempfile.TemporaryDirectory(prefix="sterile_reference_") as temp_dir:
         scratch_dir = Path(temp_dir)
-        model_seed = model_case_schedule(data, time_limit)
-        initial_plan = model_seed or build_case_schedule(data)
-        initial_eval, _ = evaluate_case_plan(data, env_dir, initial_plan, scratch_dir / "initial_model_seed.csv")
-        if not initial_eval.get("feasible"):
-            if model_seed is not None:
-                initial_plan, initial_eval = prune_to_evaluator_feasible(
-                    data,
-                    env_dir,
-                    initial_plan,
-                    scratch_dir / "pruned_model_seed.csv",
-                )
-            if not initial_eval.get("feasible"):
-                initial_plan = build_case_schedule(data)
-        greedy_plan = build_case_schedule(data)
-        greedy_eval, _ = evaluate_case_plan(data, env_dir, greedy_plan, scratch_dir / "greedy_seed.csv")
-        if greedy_eval.get("feasible") and (
-            not initial_eval.get("feasible") or float(greedy_eval["objective"]) < float(initial_eval["objective"])
-        ):
-            initial_plan, initial_eval = greedy_plan, greedy_eval
-        best_plan, best_eval = deterministic_case_search(data, env_dir, initial_plan, scratch_dir)
+        # Replay a feasible first stage. Rebuild and validate all scenario
+        # recourse from the public data before using it as an incumbent.
+        seed = {cid: {"scheduled": 0, "room_id": "", "start_min": ""} for cid in data["cases"]}
+        with Path(__file__).with_name("case_seed.csv").open(newline="") as stream:
+            for row in csv.DictReader(stream):
+                seed[row["case_id"]] = {"scheduled": 1, "room_id": row["room_id"], "start_min": int(row["start_min"])}
+        seed_eval, _ = evaluate_case_plan(data, env_dir, seed, scratch_dir / "case_seed.csv")
+        initial_plan = seed
+        if not seed_eval["feasible"]:
+            plan = model_case_schedule(data, time_limit) or build_case_schedule(data)
+            initial_plan, _ = prune_to_evaluator_feasible(data, env_dir, plan, scratch_dir / "pruned_seed.csv")
         final_deadline = start_time + max(10.0, time_limit * 0.88)
+        best_plan, best_eval = deterministic_case_search(data, env_dir, initial_plan, scratch_dir, final_deadline)
         if time.time() < final_deadline:
             phase_deadline = min(final_deadline, time.time() + max(45.0, time_limit * 0.32))
             best_plan, best_eval = randomized_case_search(data, env_dir, best_plan, best_eval, scratch_dir, phase_deadline)

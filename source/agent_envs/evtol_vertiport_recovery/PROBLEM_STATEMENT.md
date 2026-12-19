@@ -1,4 +1,26 @@
+# Agent Brief: eVTOL Vertiport Recovery
+
+You are advising an advanced air mobility operator that runs passenger eVTOL
+service across a small metro vertiport network. The operator must decide which
+requests to accept before the exact operating disruption is known, then produce
+a scenario-specific aircraft schedule with passenger flights, repositioning
+flights, and battery charging.
+
 # eVTOL Vertiport Recovery
+
+## Situation
+
+The same accepted request set must be supportable under the listed weather and
+equipment scenarios. In each scenario, aircraft begin at their home vertiports
+with scenario-adjusted state of charge and release times. Schedules must keep
+aircraft locations and battery state consistent while respecting route
+availability, route duration, charging limits, pad use, charger use, corridor
+capacity, time-specific airspace controls, grid headroom, local departure-noise
+quotas, mandatory aircraft standby windows, emergency reserve requirements, and
+minimum service floors by market and origin.
+
+The evaluator checks the submitted policy exactly against the fixed public
+data. Feasible schedules are scored by risk-adjusted expected profit.
 
 ## Planning Goal
 

@@ -1,19 +1,24 @@
 # Problem Statement
+You are an optimization agent helping Metro Bistro plan five dinner tray menus
+and kitchen prep batches for a community meal program.
 
 ## Industrial Context
 
-Metro Bistro prepares dinner trays for a community meal program. The original
-seed problem is a one-meal food choice model: select protein and vegetable
-amounts to maximize protein while staying within a budget and meal-weight limit,
-and include enough vegetable variety. This hard version keeps that nutrition
-planning core and expands it into a five-day kitchen prep and sourcing plan.
+Metro Bistro prepares dinner trays for a community meal program from Monday
+through Friday. The kitchen must design balanced daily menus, schedule ingredient
+prep and receiving, manage short-term prepared inventory, and coordinate supplier
+activity while respecting kitchen capacity and service requirements.
 
-The kitchen plans Monday through Friday menus. Food is measured in 100 gram
-service units. For each day and ingredient, the planner decides how many units
-are served, how many are prepared or received, and how many prepared units are
-carried at the end of the day.
+Food quantities are measured in 100 gram service units. For each day and
+ingredient, the planner decides:
 
-The objective is to maximize total protein grams served across the five menus.
+- how many units are served on that day's tray,
+- how many units are prepared or received that day,
+- how many prepared units are carried at the end of the day for later service.
+
+The goal is to create a feasible five-day menu and prep plan that maximizes the
+total protein grams served across all dinner trays.
+
 
 ## Data Dictionary
 
@@ -82,3 +87,26 @@ per-supplier day maximums, and storage-zone dock capacities.
 
 Submit the highest-protein feasible five-day menu and prep plan using the
 required CSV schema.
+
+## Required Output
+
+Create:
+
+- `submissions/solution.csv`
+- `submissions/model.md`
+- `submissions/solve_log.md`
+
+Your `solution.csv` must use this exact schema:
+
+```csv
+variable,day,ingredient,quantity
+```
+
+Allowed variables are:
+
+- `serving`: 100 gram units served on that day's tray.
+- `prep`: 100 gram units prepared or received for that ingredient on that day.
+- `carryover`: end-of-day prepared units held for a later service day.
+
+Quantities must be whole numbers. Rows with zero quantities are allowed but not
+required.

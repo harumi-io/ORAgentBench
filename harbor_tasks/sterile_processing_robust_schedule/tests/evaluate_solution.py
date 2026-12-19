@@ -447,6 +447,11 @@ def intervals_overlap(a: tuple[float, float], b: tuple[float, float]) -> bool:
     return max(a[0], b[0]) < min(a[1], b[1]) - EPS
 
 
+def cancellation_cost(case, config):
+    base = max(f(case, "cancel_penalty"), f(config, "unserved_case_penalty_floor"))
+    return base * 4.0 if flag(case, "mandatory") else base
+
+
 def validate_and_score(solution: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
     errors: list[str] = []
     config = data["config"]
@@ -458,10 +463,7 @@ def validate_and_score(solution: dict[str, Any], data: dict[str, Any]) -> dict[s
     for case_id, row in sorted(case_plan.items()):
         case = data["cases"][case_id]
         if row["scheduled"] == 0:
-            penalty = max(f(case, "cancel_penalty"), f(config, "unserved_case_penalty_floor"))
-            if flag(case, "mandatory"):
-                penalty *= 4.0
-            case_cost += penalty
+            case_cost += cancellation_cost(case, config)
             continue
         room = data["rooms"][row["room_id"]]
         ok, reason = allowed_room(data, case, room)

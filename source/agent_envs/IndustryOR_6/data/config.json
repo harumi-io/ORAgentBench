@@ -1,7 +1,5 @@
 {
   "environment_name": "IndustryOR_6",
-  "source_dataset": "datasets/IndustryOR_fixedV2.jsonl",
-  "source_record_id": 6,
   "objective_sense": "minimize_total_cost",
   "planning_horizon_quarters": 8,
   "solver_mip_gap": 0.0005,

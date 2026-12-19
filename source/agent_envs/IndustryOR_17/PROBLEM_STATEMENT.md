@@ -1,208 +1,235 @@
 # Problem Statement
 
+You are an optimization agent helping Cascadia Emergency Networks plan aerial
+repair-kit drops for damaged communication relay sites after a winter storm.
+
 ## Industrial Context
 
-Cascadia Emergency Networks manages resilient communications for mountain,
-coastal, and urban communities. A winter storm has damaged several relay sites.
-The planning team can send aircraft carrying either a heavy repair kit or a
-light repair kit. Each flight carries exactly one kit to one relay site. The
-storm response is split into three operating windows. Aircraft availability,
-aircraft-payload compatibility, fuel staging, crew preparation, relay
-accessibility, and weather quality differ by window.
+Cascadia Emergency Networks operates resilient communications infrastructure
+serving mountain, coastal, and urban communities. After a severe winter storm,
+several relay sites have been damaged and may need emergency repair-kit drops.
 
-The original seed problem allocated two bomb types to four key parts under
-stock and fuel limits, with independent destruction probabilities and a mission
-success threshold. This task keeps that probability-allocation structure and
-uses it for civilian disaster recovery: allocate two repair-kit types to relay
-sites to maximize the probability that enough sites recover.
+The response team can dispatch aircraft during three operating windows. Each
+flight carries one repair kit to one relay site. Two repair-kit types are
+available: heavy repair kits and light repair kits. The effectiveness of a drop
+depends on the relay site, the payload type, the response window, and the
+weather scenario.
+
+Aircraft availability, aircraft-payload compatibility, fuel staging,
+crew-preparation time, relay accessibility, and weather conditions vary across
+the response windows. The plan must allocate available aircraft, repair kits,
+fuel, and crew resources to maximize the likelihood that enough relay sites are
+restored.
 
 ## Planning Decisions
 
-For each response period, aircraft, relay, and payload type, decide the number
-of repair-kit drops.
+For each response period, aircraft, relay site, and payload type, the planner
+decides how many repair-kit drop flights to assign.
 
-Each drop has an independent chance of restoring that relay. If a relay receives
-multiple drops, its restoration probability is:
+Each drop has an independent chance of restoring the relay. If a relay receives
+multiple drops, the chance that the relay is restored increases, but with
+diminishing returns because each drop is another independent attempt rather than
+a guaranteed repair.
 
-```text
-1 - product over assigned drops of
-    (1 - relay-payload probability
-         * period effectiveness multiplier
-         * weather-scenario multiplier)
-```
-
-The mission succeeds if at least the number of relays in `data/config.json` are
-restored. The objective is to maximize the scenario-weighted exact
-mission-success probability while satisfying the scenario probability floors in
-the public data.
+A mission is considered successful when at least the required number of relay
+sites are restored. The plan should maximize the weather-scenario-weighted
+probability of mission success, while also meeting the minimum acceptable
+mission-success probability required in every weather scenario.
 
 ## Data Dictionary
 
 `data/config.json`
 
-- `required_restored_relays`: minimum restored relay count for mission success.
+- `required_restored_relays`: minimum number of relay sites that must be restored
+  for the mission to be considered successful.
 - `solver_mip_gap`: required SCIP MIP gap when using a MIP component.
 - `feasibility_tolerance`, `integer_tolerance`: evaluator tolerances.
 - `solution_columns`: exact required solution schema.
 
 `data/relays.csv`
 
-- `relay_id`: relay key.
+- `relay_id`: relay site identifier.
 - `relay_name`: descriptive site name.
-- `district_id`: district key for coverage requirements.
+- `district_id`: district used for coverage requirements.
 - `distance_km`: one-way distance from the air base.
-- `max_total_drops`: relay safety cap across all payload types.
+- `max_total_drops`: maximum number of drops allowed at the relay for safety and
+  airspace coordination.
 - `criticality_tier`, `terrain_class`: operational context.
 
 `data/payload_types.csv`
 
-- `payload_type`: payload key.
-- `payload_name`: descriptive name.
-- `loaded_km_per_liter`: outbound loaded flight efficiency.
-- `empty_return_km_per_liter`: return flight efficiency after payload release.
-- `fixed_fuel_liters_per_trip`: takeoff, landing, and handling fuel per trip.
-- `prep_hours_per_trip`: crew preparation hours per trip.
+- `payload_type`: repair-kit type.
+- `payload_name`: descriptive payload name.
+- `loaded_km_per_liter`: outbound fuel efficiency when carrying the payload.
+- `empty_return_km_per_liter`: return fuel efficiency after the payload has been
+  dropped.
+- `fixed_fuel_liters_per_trip`: fixed fuel required for takeoff, landing, and
+  handling.
+- `prep_hours_per_trip`: crew-preparation time required for one trip.
 - `handling_note`: operational context.
 
 `data/payload_stock.csv`
 
-- `payload_type`: payload key.
-- `available_units`: maximum trips using that payload type.
+- `payload_type`: repair-kit type.
+- `available_units`: maximum number of trips that can use that payload type.
 
 `data/aircraft_fleet.csv`
 
-- `aircraft_id`: aircraft key.
-- `fuel_multiplier`: multiplier applied to base trip fuel for that aircraft.
-- `prep_hours_multiplier`: multiplier applied to payload preparation hours.
-- `max_total_trips`: mission-wide sortie cap for the aircraft.
+- `aircraft_id`: aircraft identifier.
+- `fuel_multiplier`: aircraft-specific multiplier applied to base trip fuel.
+- `prep_hours_multiplier`: aircraft-specific multiplier applied to payload
+  preparation time.
+- `max_total_trips`: mission-wide sortie limit for the aircraft.
 - `aircraft_note`: operational context.
 
 `data/aircraft_payload_compatibility.csv`
 
-- `aircraft_id`, `payload_type`: compatibility key.
-- `compatible`: `1` if the aircraft may carry the payload type.
+- `aircraft_id`, `payload_type`: aircraft-payload compatibility key.
+- `compatible`: indicates whether the aircraft may carry the payload type.
 - `compatibility_note`: operational reason.
 
 `data/aircraft_period_capacity.csv`
 
 - `period_id`, `aircraft_id`: aircraft-window key.
-- `available`: `1` if the aircraft may operate in that period.
-- `max_trips`, `max_fuel_liters`, `max_prep_hours`: aircraft-period limits.
+- `available`: indicates whether the aircraft may operate in that response
+  period.
+- `max_trips`, `max_fuel_liters`, `max_prep_hours`: aircraft-period operating
+  limits.
 - `capacity_note`: operational context.
 
 `data/periods.csv`
 
-- `period_id`: response-window key.
-- `period_name`: descriptive window name.
-- `sequence`: chronological order used for cumulative targets.
+- `period_id`: response-window identifier.
+- `period_name`: descriptive response-window name.
+- `sequence`: chronological order used for cumulative service targets.
 - `planning_note`: operational context.
 
 `data/period_capacity.csv`
 
-- `period_id`: response-window key.
-- `max_trips`: maximum trips in that period.
-- `fuel_liters`: period-specific fuel staging limit.
-- `prep_hours`: period-specific crew-preparation limit.
+- `period_id`: response-window identifier.
+- `max_trips`: total trip limit for the period.
+- `fuel_liters`: fuel staged for the period.
+- `prep_hours`: crew-preparation capacity for the period.
 - `capacity_note`: operational context.
 
 `data/relay_period_access.csv`
 
-- `period_id`, `relay_id`: access key.
-- `accessible`: `1` if the relay can receive drops in that period.
-- `max_period_drops`: maximum drops to that relay in that period.
-- `effectiveness_multiplier`: multiplier applied to the relay-payload
-  restoration probability for drops in that period.
+- `period_id`, `relay_id`: relay-period access key.
+- `accessible`: indicates whether the relay can receive drops in that period.
+- `max_period_drops`: maximum drops allowed at that relay during that period.
+- `effectiveness_multiplier`: response-window multiplier applied to drop
+  effectiveness.
 - `access_note`: operational reason.
 
 `data/weather_scenarios.csv`
 
-- `scenario_id`: weather scenario key.
-- `scenario_probability`: planning probability weight.
-- `min_mission_probability`: minimum acceptable mission-success probability in
-  that scenario.
+- `scenario_id`: weather scenario identifier.
+- `scenario_probability`: planning weight for the scenario.
+- `min_mission_probability`: minimum acceptable mission-success probability for
+  the scenario.
 - `scenario_note`: operational context.
 
 `data/scenario_period_relay_effects.csv`
 
-- `scenario_id`, `period_id`, `relay_id`: scenario effect key.
-- `effectiveness_multiplier`: scenario multiplier applied to drops at that
-  relay in that period.
+- `scenario_id`, `period_id`, `relay_id`: scenario-specific effectiveness key.
+- `effectiveness_multiplier`: weather-scenario multiplier applied to drops at
+  that relay in that period.
 - `scenario_note`: operational context.
 
 `data/relay_payload_effectiveness.csv`
 
-- `relay_id`, `payload_type`: effectiveness key.
-- `restore_probability_per_drop`: independent restoration probability for one
-  drop of that payload at that relay.
+- `relay_id`, `payload_type`: relay-payload effectiveness key.
+- `restore_probability_per_drop`: base probability that one drop of the payload
+  restores the relay.
 
 `data/relay_payload_eligibility.csv`
 
-- `relay_id`, `payload_type`: eligibility key.
-- `eligible`: `1` if that payload may be dropped at that relay, otherwise `0`.
+- `relay_id`, `payload_type`: relay-payload eligibility key.
+- `eligible`: indicates whether the payload may be dropped at that relay.
 - `eligibility_note`: operational reason.
 
 `data/district_requirements.csv`
 
-- `district_id`: district key.
-- `min_total_drops`: minimum total drops across relays in the district.
-- `min_active_relays`: minimum number of relays in the district receiving at
-  least one drop.
+- `district_id`: district identifier.
+- `min_total_drops`: minimum total drops required across relays in the district.
+- `min_active_relays`: minimum number of distinct relays in the district that
+  must receive at least one drop.
 
 `data/district_period_targets.csv`
 
-- `period_id`, `district_id`: cumulative service target key.
-- `min_cumulative_drops`: minimum drops delivered to the district by the end of
-  that response window.
-- `min_cumulative_active_relays`: minimum relays in the district with at least
-  one cumulative drop by the end of that response window.
+- `period_id`, `district_id`: cumulative district target key.
+- `min_cumulative_drops`: minimum drops that must be delivered to the district
+  by the end of the response window.
+- `min_cumulative_active_relays`: minimum number of district relays that must
+  have received at least one cumulative drop by the end of the response window.
 - `target_note`: operational context.
 
 `data/operations_budget.csv`
 
-- `resource`: budget key.
+- `resource`: mission-level operating resource.
 - `limit`: resource limit.
 - `unit`: measurement unit.
 
 `data/weather_risk_notes.csv`
 
-- site-level weather context. These fields help explain the recovery setting,
-  but they are not additional hard constraints unless referenced above.
+- Site-level weather context. These notes explain the recovery setting but do
+  not add hard constraints unless referenced by the operational data above.
 
 `data/supplier_context.csv`
 
-- payload procurement and staging context. Stock limits are already provided in
-  `payload_stock.csv`; this table is contextual.
+- Payload procurement and staging context. Payload stock limits are already
+  provided in `payload_stock.csv`.
 
 `data/historical_outage_context.csv`
 
-- prior outage and demand context for the same relays. This table is contextual.
+- Prior outage and demand context for the relay sites. This table is contextual.
 
 ## Business Rules
 
-The plan may not use more repair kits than are available. It may not exceed the
-total mission fuel budget or the total crew-preparation budget, and it must
-also respect the trip, fuel, and preparation capacity of each response window.
-Each aircraft must be available in the assigned period, stay within its period
-and mission sortie limits, and carry only compatible payloads.
+The plan cannot use more heavy or light repair kits than are available. It must
+also stay within the mission-wide limits for fuel and crew-preparation time.
 
-Fuel for one drop equals:
+Each response window has its own limits on total trips, fuel, and preparation
+hours. Aircraft assigned to a response window must be available in that window
+and must stay within their period-specific trip, fuel, and preparation limits.
 
-```text
-distance_km / loaded_km_per_liter[payload]
-+ distance_km / empty_return_km_per_liter[payload]
-+ fixed_fuel_liters_per_trip[payload]
+Each aircraft also has a mission-wide sortie limit. An aircraft may carry only
+payload types that are compatible with that aircraft.
+
+Fuel use depends on the round trip to the relay site, the payload's loaded and
+empty-return fuel efficiency, the payload's fixed trip fuel requirement, and the
+aircraft's fuel multiplier. Crew-preparation time depends on the payload's
+preparation requirement and the aircraft's preparation multiplier.
+
+A repair-kit drop is allowed only when the relay-payload pair is eligible. A
+relay may receive drops only during response windows in which it is accessible.
+Relay-period drop limits and relay-wide safety caps must be respected.
+
+District coverage requirements must also be satisfied. Each district must
+receive enough total drops and must have enough distinct relay sites actively
+served. Cumulative district targets require specified service levels to be
+reached by the end of certain response windows.
+
+The submitted plan should maximize the scenario-weighted probability that at
+least the required number of relay sites are restored. At the same time, it must
+satisfy the minimum mission-success probability required under every weather
+scenario.
+
+## Required Output
+
+Create:
+
+- `submissions/solution.csv`
+- `submissions/model.md`
+- `submissions/solve_log.md`
+
+Your `solution.csv` must use this exact schema:
+
+```csv
+variable,period,aircraft,relay,payload_type,trips
+drop,P1,CARGO_HAWK,R_NORTH_PASS,HEAVY_REPAIR,2
+drop,P2,SWIFT_MEDIC,R_NORTH_PASS,LIGHT_REPAIR,1
 ```
 
-Only eligible relay-payload pairs may receive drops. A relay may receive drops
-only in response windows where it is accessible, and the relay-period maximum
-must be respected. Each relay has a maximum total number of drops for safety
-and airspace coordination.
-
-Each district must receive enough total drops and must have enough distinct
-relays actively served. The cumulative district targets in
-`district_period_targets.csv` must also be satisfied by the end of each listed
-response window.
-
-Submit the feasible plan with the highest scenario-weighted exact probability
-that at least the required number of relay sites are restored, while respecting
-the minimum mission-probability floor for every weather scenario.
+Each `trips` value is a whole number of one-payload flights. Rows with zero
+trips are allowed, but are not required.

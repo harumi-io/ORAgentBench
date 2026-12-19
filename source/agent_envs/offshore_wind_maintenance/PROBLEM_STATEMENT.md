@@ -107,7 +107,7 @@ permits, switching orders, and restoration standby are issued by string.
 
 ## Objective
 
-The hidden evaluator first checks feasibility. Infeasible plans receive no
+The validator first checks feasibility. Infeasible plans receive no
 numeric score. Among feasible plans, lower score is better. The score includes:
 
 - fixed cost of every selected vessel route pattern;

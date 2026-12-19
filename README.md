@@ -1,4 +1,26 @@
-## Harumi revision 2
+## Harumi revision 3 — single-step tasks
+
+All 99 single-step statements now include an executable specification of feasibility and the
+objective. The last section shows how to run it on a candidate. It is generated from the same
+validator as the private grader; the reference solution, objective target and bound stay private.
+The statement is longer, including for one-shot runs. Start a new study and record the commit;
+do not reuse responses or combine scores across versions. The eight replanning tasks retain their
+existing protocol. See the [audit](TASK_AUDIT.md) for changes and limits of the validation.
+
+For a feasible submission let `loss = (candidate − reference) / max(abs(reference), 1e-8)`
+for minimization; reverse the numerator for maximization. Round loss to 12 decimal places.
+Quality is `clip(2 − 24 × loss, 0, 2)`. A pass requires **loss < 5%** (raw quality > 0.8).
+The same rule applies with or without a bound. A missing objective earns zero quality.
+This measures proximity to a known solution, not certified optimality.
+
+Run `python scripts/summarize_gaps.py <verifier-log-tree-or-runs.jsonl>` per study arm.
+The denominator for feasibility, <1%, <5% and legacy pass rates is all measured attempts,
+including infeasible ones. Mean loss uses comparable feasible objectives only; improvements
+are negative. V3 logs carry the V2 scoring policy applied to the current validator output.
+Historical rows use their recorded verdict and feasibility; rescoring requires both objectives
+and the same target. It cannot recover a clipped gap or predict a new solution under a new prompt.
+
+### Harumi revision 2
 
 See the [task specification audit](TASK_AUDIT.md) for the revised calculation rules and cache checker fix.
 Revision 2 retains the revision 1 scoring policy. Record the exact checkout SHA when comparing studies.
@@ -328,10 +350,10 @@ Keep the public and hidden boundaries strict:
 
 - Public problem statements, data, and templates belong in
   `environment/app/`.
-- Evaluator logic and reference metrics belong in `tests/`.
+- Keep the authoritative evaluator and reference metrics in `tests/`. The single-step exporter
+  embeds only the feasibility and objective validator in the public statement.
 - Reference solvers and oracle assets belong in `solution/`.
-- Provenance-only files, solved submissions, hidden objectives, and evaluator
-  details must not be copied into the public packet.
+- Keep provenance-only files, solved submissions, private targets and scoring assets out of the public packet.
 
 After changing a task, inspect the mirror update before applying it:
 

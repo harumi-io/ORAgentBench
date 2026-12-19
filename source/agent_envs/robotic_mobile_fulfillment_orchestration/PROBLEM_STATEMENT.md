@@ -6,6 +6,8 @@ The operator must orchestrate pod visits, picking work, robot assignments, and
 charging so that every order line is picked while balancing lateness, travel,
 energy, congestion, and operational disruption.
 
+You are planning a same-day wave in a robotic mobile fulfillment warehouse.
+
 The goal is to produce a feasible fulfillment plan with low weighted tardiness,
 limited robot travel and charging time, balanced use of the stations, low order
 fragmentation, low peak-aisle congestion, and tight completion timing for
@@ -86,3 +88,7 @@ Use three row types:
 Slots are integer five-minute periods from the start of the planning horizon.
 For scoring, an order is complete when the final visit containing one of its
 picks has finished.
+
+## Calculation conventions
+
+Let d be the one-way Manhattan distance from pod to station and u the visit units. Duration is max(1, ceil(2d / 28) + ceil(u / max_units_per_visit)) slots. Energy is 2d × energy_per_distance + 1.8 + 0.07u.

@@ -32,11 +32,13 @@ def evaluate(solution_path:Path, env_dir:Path=DEFAULT_ENV_DIR):
             try: v=float(row["value"])
             except ValueError: errors.append(f"Line {line}: value not numeric"); continue
             if not math.isfinite(v): errors.append(f"Line {line}: value must be finite"); continue
-            if v < -tol: errors.append(f"Line {line}: negative value"); continue
+            if abs(v - 1) > tol: errors.append(f"Line {line}: selected outcome must have value 1"); continue
+            v = 1.0
             if rt=="assignment":
                 if j not in data["jobs"] or c not in data["curbs"] or s not in data["slots"]: errors.append(f"Line {line}: invalid assignment id"); continue
                 y[j,c,s]+=v
             elif rt=="unserved":
+                if c or s: errors.append(f"Line {line}: unserved must leave curb_id and slot_id blank"); continue
                 if j not in data["jobs"]: errors.append(f"Line {line}: invalid unserved job"); continue
                 un[j]+=v
             else:

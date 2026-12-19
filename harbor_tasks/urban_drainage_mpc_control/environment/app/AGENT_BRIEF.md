@@ -53,8 +53,7 @@ Start with:
 - `data/treatment_capacity.csv`
 - `data/energy_tariffs.csv`
 
-The hidden evaluator is not mounted inside this public agent environment. Build
-your own validation from the data files and record it in
+Use the public validator in `PROBLEM_STATEMENT.md` and record your checks in
 `submissions/solve_log.md`.
 
 ## Required Output

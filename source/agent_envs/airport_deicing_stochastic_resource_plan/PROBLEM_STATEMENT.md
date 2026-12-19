@@ -4,6 +4,10 @@ A hub airport operations team is preparing for a winter weather window. Before t
 
 The plan should minimize expected delay and cancellation cost while accounting for truck staging, fluid usage, glycol runoff exposure, and a tail-risk penalty for the largest total unserved-flight shortfall observed in any scenario. The task abstracts away exact aircraft sequencing, but it keeps the operational resource trade-offs that matter for a deicing desk: pad capacity, aircraft size eligibility, runway-side access, fluid storage, and scenario-dependent service productivity.
 
+# Agent Brief
+
+Plan a winter-storm deicing resource posture for a hub airport. Read `/app/data`, write a complete mathematical model, implement a PySCIPOpt solver, and submit `model.md`, `solve.py`, `solve_log.md`, and `solution.csv` under `/app/submissions`.
+
 ## Data
 
 - `config.json`: fleet-wide truck and fluid budgets, shift length, staging costs, and tail-risk penalty.

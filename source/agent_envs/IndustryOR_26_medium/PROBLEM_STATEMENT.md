@@ -1,33 +1,38 @@
 # Problem Statement
 
+You are an optimization agent helping HarborMart schedule frontline staff for a
+24-hour convenience store.
+
 ## Industrial Context
 
-HarborMart is a 24-hour convenience store with heavy morning deliveries, lunch
-traffic, evening commuter peaks, and overnight safety requirements. The original
-seed problem asks how many salespeople should start at fixed times and work
-continuous eight-hour shifts to cover six four-hour demand intervals. This task
-keeps the same core idea: choose shift starts so that every operating period is
-covered.
+HarborMart operates 24 hours a day. Staffing needs change throughout the week
+because of morning delivery activity, lunch traffic, evening commuter demand,
+promotion periods, and overnight safety requirements.
 
-The expanded planning packet is less tidy than the seed. Staffing requirements
-come from a base day-type table plus delivery and promotion adjustments. Shift
-templates carry roles, costs, start periods, and durations. A role may satisfy
-more than one skill requirement according to the skill-coverage table.
-Additional operating policies now connect parts of the week that a simple
-period-by-period cover model would miss: refrigerated deliveries need certified
-receiving coverage, lead coverage must stay stable through selected transition
-windows, heavy late closes limit the next morning's regular starts, and weekly
-role/contract pools must remain inside negotiated bands.
+The store uses predefined shift templates. Each template specifies a role, start
+period, duration, contract type, cost, and whether it can support handoff
+coverage. Staff roles can contribute to multiple skill requirements. For
+example, a lead may provide lead coverage while also helping with cashier work
+when needed. Special operational skills, such as cold-chain receiving coverage,
+are handled through the same role-skill coverage structure.
 
-A compact model should count how many people are assigned to each day-template
-combination and use a coverage matrix over periods and skills.
+The planning team must decide how many staff members to assign to each shift
+template on each calendar day. The schedule should provide enough coverage in
+every operating period while respecting template availability, role skills,
+handoff needs, lead-continuity requirements, night-recovery rules, weekly
+contract limits, relief-staff limits, and the weekly labor budget.
+
+A compact optimization model can represent the plan by counting staff assigned
+to each day-template combination and using a coverage matrix to determine how
+those assignments cover periods and skills.
 
 ## Planning Decisions
 
 For each calendar day and shift template, decide the number of staff assigned.
 
-The objective is to minimize total weekly labor cost while satisfying all public
-coverage, availability, handoff, relief-share, and budget rules.
+The objective is to minimize total weekly labor cost while satisfying all
+coverage, availability, handoff, continuity, recovery, contract, relief-share,
+and budget requirements.
 
 ## Data Dictionary
 
@@ -35,7 +40,7 @@ coverage, availability, handoff, relief-share, and budget rules.
 
 - `solver_mip_gap`: required SCIP MIP gap.
 - `feasibility_tolerance`, `integer_tolerance`: evaluator tolerances.
-- `relief_share_cap`: maximum share of total assigned staff-counts that can use
+- `relief_share_cap`: maximum share of total assigned staff-counts that may use
   relief templates.
 - `solution_columns`: exact required solution schema.
 
@@ -43,93 +48,95 @@ coverage, availability, handoff, relief-share, and budget rules.
 
 - `day`: day key.
 - `day_index`: chronological order.
-- `day_type`: requirement class used in base requirements and template
+- `day_type`: requirement class used for base staffing requirements and template
   availability.
-- `is_delivery_day`, `is_promo_day`: flags used by adjustment rows.
-- `business_note`: context.
+- `is_delivery_day`, `is_promo_day`: flags that activate selected staffing
+  adjustments.
+- `business_note`: operating context.
 
 `data/time_periods.csv`
 
 - `period_id`: two-hour operating period key.
 - `period_index`: chronological order from midnight.
 - `start_hour`, `end_hour`: period boundary.
-- `seed_window`: original seed interval context.
 
 `data/base_staffing_requirements.csv`
 
-- `day_type`, `period_id`: base requirement key.
+- `day_type`, `period_id`: base staffing requirement key.
 - `total_required`: minimum total staff on duty.
 - `cashier_required`, `stock_required`, `lead_required`: skill-specific minimum
-  coverage.
+  coverage requirements.
 
 `data/demand_adjustments.csv`
 
-- adjustment rows activated by `calendar.csv` flags or by a specific day.
+- Staffing adjustments activated by calendar flags or by specific days.
 - `total_add`, `cashier_add`, `stock_add`, `lead_add`: increments added to the
-  base requirement for the listed period.
+  base staffing requirement for the listed operating period.
 
 `data/shift_templates.csv`
 
 - `template_id`: shift template key.
-- `role_id`: role worked by the assigned staff.
-- `start_period_id`: first covered period.
+- `role_id`: role worked by staff assigned to the template.
+- `start_period_id`: first covered operating period.
 - `duration_periods`: number of consecutive two-hour periods covered.
 - `shift_family`: template family.
 - `contract_type`: `REGULAR` or `RELIEF`.
 - `cost_per_staff`: cost for one staff member assigned to the template.
-- `handoff_capable`: `1` if the template can satisfy handoff requirements.
-- `template_note`: context.
+- `handoff_capable`: indicates whether the template can satisfy handoff
+  requirements.
+- `template_note`: operating context.
 
-Templates wrap around midnight when their duration extends past the last period.
+Templates may wrap around midnight when their duration extends past the final
+period of the day.
 
 `data/role_skill_coverage.csv`
 
-- `role_id`, `skill`: coverage key.
-- `coverage_units`: how much one on-duty staff member in the role contributes
-  to the listed skill. For example, a lead can cover the lead requirement and
-  also work a register when needed. Special skills such as cold-chain receiving
-  use the same table.
+- `role_id`, `skill`: role-skill coverage key.
+- `coverage_units`: amount of coverage one on-duty staff member in the role
+  contributes to the listed skill. This table also covers special skills such as
+  cold-chain receiving.
 
 `data/template_availability.csv`
 
-- `day_type`, `template_id`: availability key.
-- `allowed`: `1` if the template may be used for that day type.
-- `max_staff_count`: maximum staff count for that template on one day of that
-  type.
+- `day_type`, `template_id`: template availability key.
+- `allowed`: indicates whether the template may be used for that day type.
+- `max_staff_count`: maximum number of staff that may be assigned to that
+  template on one day of that type.
 
 `data/handoff_windows.csv`
 
 - `day_type`, `period_id`: handoff window key.
-- `min_handoff_capable_staff`: required number of on-duty handoff-capable staff.
+- `min_handoff_capable_staff`: minimum number of on-duty handoff-capable staff
+  required during the period.
 
 `data/special_coverage_requirements.csv`
 
 - `rule_id`: special coverage rule key.
-- `applies_when`, `day`, `period_id`: activation fields using the same day
-  flags and specific-day logic as demand adjustments.
-- `skill`, `required_staff`: skill and minimum on-duty coverage for the rule.
+- `applies_when`, `day`, `period_id`: fields that determine when the rule is
+  active.
+- `skill`, `required_staff`: required skill and minimum on-duty coverage level.
 
 `data/lead_continuity_windows.csv`
 
 - `day_type`, `period_id`, `next_period_id`: adjacent transition window.
-- `max_lead_delta`: largest allowed absolute change in lead coverage between
-  the two listed periods.
+- `max_lead_delta`: maximum allowed change in lead coverage between the two
+  listed periods.
 
 `data/night_recovery_rules.csv`
 
 - `from_day`, `to_day`: consecutive-day recovery rule.
 - `late_period_id`: late period whose regular on-duty staffing counts against
   the rule.
-- `morning_start_periods`: pipe-separated start periods for next-day regular
-  templates that also count against the rule.
+- `morning_start_periods`: next-day morning start periods for regular templates
+  that also count against the rule.
 - `max_regular_staff_combined`: combined limit for the late close and next
   morning regular starts.
 
 `data/weekly_contract_limits.csv`
 
 - `role_id`, `contract_type`: assignment pool being controlled.
-- `min_assignments`, `max_assignments`: weekly lower and upper bounds for the
-  total number of assigned staff-counts in that pool.
+- `min_assignments`, `max_assignments`: weekly lower and upper bounds for total
+  assigned staff-counts in that pool.
 
 `data/operations_budget.csv`
 
@@ -139,48 +146,75 @@ Templates wrap around midnight when their duration extends past the last period.
 
 `data/footfall_forecast.csv`
 
-- hourly customer-count context. This table helps explain the staffing pattern,
-  but staffing requirements are defined by the requirement and adjustment
-  tables.
+- Hourly customer-count context. This table explains staffing patterns, but hard
+  staffing requirements come from the requirement and adjustment tables.
 
 `data/vendor_delivery_notes.csv`
 
-- vendor delivery context. This table is useful background; hard staffing
-  increments are carried by `data/demand_adjustments.csv`.
+- Vendor delivery context. This table provides background information, while
+  hard staffing increments are carried by the demand-adjustment data.
 
 ## Business Rules
 
-For each day and period, begin with the requirement row for that day's
-`day_type`. Add every demand-adjustment row that applies to the day and period.
-The resulting total, cashier, stock, and lead requirements must all be met by
-on-duty templates.
+For each day and operating period, staffing needs start from the base
+requirement for that day type. Any applicable delivery, promotion, or
+specific-day adjustment is then added. The resulting requirements for total
+staff, cashier coverage, stock coverage, and lead coverage must all be met by
+staff who are on duty in that period.
 
-A template is on duty for `duration_periods` consecutive periods beginning at
-`start_period_id`, wrapping around midnight if needed. Role skill contributions
-come from `role_skill_coverage.csv`.
+A shift template covers consecutive operating periods beginning at its start
+period. If the shift extends beyond the last period of the day, it wraps around
+midnight.
 
-For each day-template pair, the staff count must be zero if the template is not
-allowed for that day type, and must not exceed the availability cap otherwise.
-Handoff windows require enough on-duty staff from templates marked
-`handoff_capable = 1`.
+Each on-duty staff member contributes skill coverage according to the role-skill
+coverage table. Because a role may contribute to more than one skill, the model
+can use role coverage flexibly when the data allow it.
 
-Special coverage requirements are additional skill requirements. A row applies
-according to its activation fields, and only on-duty templates whose roles
-contribute to that skill can satisfy it.
+A shift template can be used on a day only if it is available for that day type.
+If it is not available, no staff may be assigned to it. If it is available, the
+assigned staff count must stay within the daily cap for that template.
 
-Lead continuity rows limit the absolute change in lead coverage between the two
-listed periods on days with the matching day type.
+Handoff windows require a minimum number of on-duty staff from templates that
+are marked as handoff-capable. These requirements ensure that important shift
+transitions and operational changeovers have enough qualified support.
 
-Night-recovery rows protect the shared regular workforce after late closes. For
-each listed pair of days, combine regular staff on duty in the late period with
-regular templates that start the next morning in the listed start periods; the
-sum must not exceed the published limit.
+Special coverage requirements add extra skill needs in selected periods. When a
+special rule applies, only staff whose roles contribute to the required skill can
+satisfy that requirement.
 
-Weekly contract rows bound the total assigned staff-counts for each listed role
-and contract type across the full week.
+Lead continuity rules limit how much lead coverage may change between selected
+adjacent periods. This keeps supervisory coverage stable during important
+transition windows.
 
-The weekly labor cost must not exceed the labor budget. Relief templates are
-allowed for short peaks, but the total number of relief assignments may not
-exceed the share cap in `data/config.json`.
+Night-recovery rules protect the regular workforce after demanding late shifts.
+For each affected pair of days, the schedule must jointly consider regular staff
+on duty in the late period and regular templates that start the following
+morning. Their combined count must remain within the published limit.
 
-Submit the feasible weekly staffing plan with the lowest total labor cost.
+Weekly contract rules set lower and upper bounds on the total number of
+assignments by role and contract type across the week.
+
+The weekly labor cost must stay within the labor budget. Relief templates may be
+used for short peaks, but relief assignments cannot exceed the configured share
+of total staff assignments.
+
+The submitted schedule should be the lowest-cost feasible weekly staffing plan.
+
+## Required Output
+
+Create:
+
+- `submissions/solution.csv`
+- `submissions/model.md`
+- `submissions/solve_log.md`
+
+Your `solution.csv` must use this exact schema:
+
+```csv
+variable,day,template_id,staff_count
+assign,MON,CASH_06_8H,4
+assign,MON,LEAD_14_8H,1
+```
+
+Each `staff_count` is a nonnegative whole number of people assigned to that
+template on that day. Rows with zero counts are allowed, but are not required.

@@ -1,4 +1,6 @@
 # CBD Same-Day Delivery Routing
+You are an optimization agent helping Global Logistics plan same-day CBD
+deliveries.
 
 Global Logistics is planning one day of deliveries into a congested central
 business district. The depot dispatches a small mixed fleet to serve office
@@ -36,18 +38,22 @@ operational rules published in the data files.
 - `route_pair_conflicts.csv` lists customer pairs that cannot ride on the same
   route because of handling or security policies.
 
-## Required Plan
+## Required Output
 
-Create `submissions/solution.csv` with one row for every customer stop. Use the
-exact schema:
+Create:
+
+- `submissions/solution.csv`
+- `submissions/model.md`
+- `submissions/solve_log.md`
+
+Your `solution.csv` must use this exact schema:
 
 ```csv
 vehicle_id,stop_sequence,customer_id,appointment_id,arrival_time,service_start_time,departure_time
 TRK1,1,C02,C02_PRIMARY,823.0,825.0,915.0
 ```
 
-Rows should be ordered by vehicle and stop sequence. Depot rows are not
-included. Times are in minutes from the start of the depot day.
+Do not include depot rows.
 
 ## Feasibility Rules
 

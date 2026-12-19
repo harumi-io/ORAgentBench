@@ -151,10 +151,6 @@ def build_options(data: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str,
     return options, dict(by_case)
 
 
-def active_in_slot(interval: tuple[float, float], slot_start: float, slot_end: float) -> bool:
-    return overlap(interval[0], interval[1], slot_start, slot_end)
-
-
 def add_slot_capacity(
     model: gp.Model,
     x: gp.tupledict,
@@ -169,10 +165,11 @@ def add_slot_capacity(
     for key, intervals in groups.items():
         if not intervals:
             continue
-        lo = int(min(s for _oid, (s, _e) in intervals) // slot_minutes * slot_minutes)
-        hi = int(max(e for _oid, (_s, e) in intervals) // slot_minutes * slot_minutes + slot_minutes)
-        for t in range(lo, hi, slot_minutes):
-            active = [oid for oid, interval in intervals if active_in_slot(interval, t, t + slot_minutes)]
+        # PACU is sampled on the published grid. Other resources need only
+        # be checked at interval starts, not rounded out to whole slots.
+        points = range(450, 1141, slot_minutes) if key_name == 'pacu' else sorted({s for _, (s, _) in intervals})
+        for t in points:
+            active = [oid for oid, (start, end) in intervals if start <= t < end]
             if not active:
                 continue
             cap = capacity_lookup.get((key[0], key[1], t), capacity_lookup.get(key, 1))  # type: ignore[arg-type]
@@ -276,16 +273,13 @@ def solve(
             if opt[oid]["profile"]["contamination_level"] in {"contaminated", "isolation"}
         ]
         clean = [oid for oid in oid_list if opt[oid]["profile"]["contamination_level"] == "clean"]
-        for clean_oid in clean:
-            earlier_dirty = [
-                oid for oid in contaminating
-                if opt[oid]["start"] < opt[clean_oid]["start"] - 1e-8
-            ]
-            if earlier_dirty:
-                model.addConstr(
-                    x[clean_oid] + gp.quicksum(x[oid] for oid in earlier_dirty) <= 1,
-                    name=f"clean_after_dirty[{day},{room_id},{clean_oid}]",
-                )
+        if contaminating and clean:
+            last = max(opt[oid]["start"] for oid in oid_list)
+            cutoff = model.addVar(ub=last, name=f"clean_cutoff[{day},{room_id}]")
+            for oid in clean:
+                model.addConstr(cutoff >= opt[oid]["start"] * x[oid])
+            for oid in contaminating:
+                model.addConstr(cutoff <= last - (last - opt[oid]["start"]) * x[oid])
 
     # Same-patient paired groups are modeled through compatible option pairs.
     max_pair_gap = float(config["paired_case_max_gap_minutes"])

@@ -1,4 +1,5 @@
 # Semiconductor Ion Implant Scheduling
+Plan a short-horizon production schedule for a semiconductor wafer fab bottleneck area. Read `PROBLEM_STATEMENT.md`, then inspect every table under `data/`. Write your model explanation to `submissions/model.md`, implement your solver in `submissions/solve.py`, write the schedule to `submissions/solution.json`, and summarize the run in `submissions/solve_log.md`.
 
 ## Scenario
 

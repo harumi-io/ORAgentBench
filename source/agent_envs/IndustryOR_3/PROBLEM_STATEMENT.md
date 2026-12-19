@@ -1,15 +1,31 @@
+# Agent Brief: Foldable Table S&OP Workforce Plan
+
+You are an optimization agent supporting a foldable-table manufacturer in
+building a 12-month sales-and-operations plan for calendar year 2026.
+
+Before writing or running any solver code, first document the mathematical model
+in `submissions/model.md`. The model should describe the planning sets,
+parameters, decision variables, objective function, and all operational logic
+needed to produce a feasible and profitable plan.
+
+The final submission must include:
+
+- `submissions/model.md`
+- `submissions/solution.csv`
+- `submissions/solve_log.md`
+
 # Problem Statement
 
 ## Industrial Context
 
-A manufacturer of foldable tables is planning production, outsourcing, and
-workforce actions for calendar year 2026. The original business question was a
-six-month single-product foldable-table plan with initial workforce, initial
-inventory, in-house production, outsourcing, inventory holding, backorders,
-hiring, firing, regular labor, and overtime. This environment expands that
-structure into a realistic multi-SKU sales-and-operations planning instance.
+The manufacturer produces and sells multiple foldable-table SKUs through several
+sales channels. The original planning problem considered a simple six-month,
+single-product setting with workforce levels, production, outsourcing,
+inventory, backorders, hiring, firing, regular labor, and overtime. This
+benchmark extends that setting into a realistic multi-SKU, multi-plant
+sales-and-operations planning problem.
 
-The company sells five table SKUs:
+The company sells five finished table products:
 
 - `TBL_STD`: standard banquet folding table.
 - `TBL_COMPACT`: compact apartment folding table.
@@ -17,293 +33,248 @@ The company sells five table SKUs:
 - `TBL_OUTDOOR`: weather-resistant outdoor folding table.
 - `TBL_PREMIUM`: premium conference folding table.
 
-Demand is forecast monthly by sales channel. The planning team must decide:
+Demand is forecast by month, product, and sales channel. The planning team must
+decide how to staff plants, how much to produce internally, when to use overtime,
+which plant-product campaigns to activate, how much to outsource, how much demand
+to fulfill, how much inventory to carry, and how much backorder to leave at the
+end of each month.
 
-- end-of-month workforce, hires, and fires at each plant,
-- regular-time and overtime production by plant and product,
-- plant-product campaign setup decisions,
-- whether to activate each outsourcing supplier by month,
-- outsourced units by supplier and product,
+The goal is to produce a monthly operating plan that maximizes total net profit
+over the 12-month horizon while satisfying production, labor, outsourcing,
+inventory, service, and policy requirements.
+
+## Business Objective
+
+The plan should maximize total net profit.
+
+Revenue is earned only when demand or prior backorders are fulfilled through
+sales. Producing a unit does not by itself generate revenue.
+
+The model should account for the following economic components:
+
+- sales revenue by channel and product,
+- regular wage cost for all active workers,
+- overtime wage cost for overtime production labor hours,
+- in-house raw material cost,
+- hiring cost,
+- firing cost,
+- fixed monthly plant overhead,
+- plant-product campaign setup cost,
+- outsourced finished-goods purchase cost,
+- fixed supplier activation cost,
+- inventory holding cost,
+- backorder carrying cost.
+
+Regular wages are paid for all active workers for the standard monthly hours,
+regardless of how much labor capacity is actually used. Overtime wages are
+charged only for overtime production labor hours that are used.
+
+## Planning Decisions
+
+The plan must determine the following decisions for each relevant month,
+product, plant, supplier, and channel:
+
+- end-of-month workforce at each plant,
+- monthly hires and fires at each plant,
+- regular-time production by plant and product,
+- overtime production by plant and product,
+- whether each plant-product campaign is active,
+- whether each outsourcing supplier is activated,
+- outsourced quantity by supplier and product,
 - sales fulfilled by channel and product,
-- end-of-month backorders by channel and product,
-- end-of-month inventory by product.
+- ending backorders by channel and product,
+- ending inventory by product.
 
-The objective is to maximize total net profit over the 12-month horizon.
+Workforce, hiring, and firing are integer worker counts. Setup and supplier-use
+decisions are binary. Production, outsourcing, sales, inventory, and backorder
+quantities are operational quantity decisions.
 
-## Objective Definition
+## Operating Logic
 
-Maximize:
+### Workforce and Labor
 
-```text
-sales revenue
-- regular wage cost for all active workers
-- overtime wage cost for overtime production labor hours
-- in-house raw material cost
-- hiring cost
-- firing cost
-- plant fixed monthly overhead
-- plant-product setup cost
-- outsourcing unit cost
-- supplier fixed activation cost
-- inventory holding cost
-- backorder carrying cost
-```
+Each plant carries a workforce from month to month. The workforce at the end of
+a month reflects the previous month’s workforce, plus hires, minus fires. January
+starts from the initial workforce provided for each plant.
 
-Regular wages are paid for every active worker for 160 hours per month,
-regardless of utilization. Overtime wages are paid only for labor hours used by
-overtime production. Sales revenue is earned when demand or prior backorders are
-fulfilled, not when the product is merely produced.
+Each plant has lower and upper limits on its monthly workforce. Hiring and firing
+actions also have monthly caps. The plan must stay within these workforce limits
+while providing enough labor capacity for the chosen production schedule.
 
-## Data Dictionary
+Regular-time production uses the regular labor hours available from active
+workers, adjusted by plant efficiency and monthly availability. Overtime
+production uses a separate overtime-hour allowance, also adjusted by plant
+overtime efficiency and monthly overtime availability.
 
-`data/config.json`
+Each unit produced consumes product-specific labor hours, adjusted by the
+productivity of the relevant plant-product combination. Regular-time and
+overtime labor use at each plant must remain within the corresponding available
+capacity.
 
-- `regular_hours_per_worker_month`: regular paid hours per worker per month.
-- `max_overtime_hours_per_worker_month`: maximum overtime hours per active
-  worker per month.
-- `regular_wage_per_hour`, `overtime_wage_per_hour`: labor wage rates.
-- `solver_mip_gap`: required SCIP MIP gap.
-- `solution_columns`: exact required solution schema.
+### In-House Production and Campaigns
 
-`data/months.csv`
+A plant can produce a product only if that plant-product combination is listed as
+feasible in the data. Some combinations become qualified only after a specified
+month, and production is not allowed before qualification.
 
-- `month`: planning period label.
-- `period_index`: chronological order.
-- `quarter`: fiscal quarter.
-- `season_label`: business season descriptor.
+If a plant produces a product in a month, the corresponding plant-product
+campaign setup must be active. Once active, the campaign must satisfy the
+minimum batch size for that plant-product combination. Production must also stay
+within the applicable monthly campaign capacity, adjusted by the plant’s monthly
+availability.
 
-`data/products.csv`
-
-- `product_id`: table SKU.
-- `sales_price`: base unit revenue before channel multiplier.
-- `raw_material_cost`: in-house material cost before plant multiplier.
-- `labor_hours_per_unit`: direct labor hours before plant productivity
-  multiplier.
-- `inventory_holding_cost`: monthly cost per unit of ending inventory.
-- `backorder_cost`: monthly cost per unit of ending backorder before channel
-  multiplier.
-- `warehouse_space_units`: warehouse space consumed by one unit.
-- `terminal_min_inventory`: minimum required ending inventory after December.
-- `max_horizon_outsource_share`: maximum outsourced units divided by total
-  fulfilled sales for the product.
-
-`data/channels.csv`
-
-- `channel_id`: sales channel.
-- `price_multiplier`: multiplier on product base price.
-- `backorder_penalty_multiplier`: multiplier on product backorder cost.
-
-`data/plants.csv`
-
-- `plant_id`: production site.
-- `initial_workforce`: active workers before January hiring/firing decisions.
-- `min_workforce`, `max_workforce`: bounds on end-of-month workforce.
-- `max_hires_per_month`, `max_fires_per_month`: monthly workforce action caps.
-- `hire_cost`, `fire_cost`: cost per worker hired or fired.
-- `regular_efficiency`, `overtime_efficiency`: plant-level labor productivity
-  factors.
-- `raw_material_cost_multiplier`: plant-specific material cost adjustment.
-- `fixed_monthly_overhead`: fixed plant operating overhead incurred each month.
-
-`data/plant_product_parameters.csv`
-
-- `plant_id`, `product_id`: plant-product capability key.
-- `qualified_from_month`: first month production is allowed.
-- `min_batch_units_if_produced`: minimum production if setup is active.
-- `max_monthly_units`: campaign production cap before availability factor.
-- `setup_cost_per_month`: fixed cost when setup is active.
-- `productivity_multiplier`: product-specific plant productivity factor.
-
-`data/plant_month_availability.csv`
-
-- `regular_capacity_factor`: monthly multiplier on regular labor capacity.
-- `overtime_capacity_factor`: monthly multiplier on overtime labor capacity.
-- `availability_note`: business explanation.
-
-`data/outsourcing_suppliers.csv`
-
-- `supplier_id`: external finished-goods supplier.
-- `fixed_monthly_cost_if_used`: fixed cost if the supplier is activated.
-- `description`: supplier business role.
-
-`data/supplier_month_capacity.csv`
-
-- `month`, `supplier_id`: supplier month key.
-- `total_monthly_capacity`: total outsourced units available across products.
-- `min_monthly_units_if_used`: minimum total outsourced units if activated.
-
-`data/supplier_product_terms.csv`
-
-- `supplier_id`, `product_id`: supplier-product key.
-- `unit_cost`: all-inclusive outsourced finished-goods cost.
-- `monthly_product_capacity`: product cap if the supplier is active.
-- `qualified_from_month`: first month the supplier may provide the product.
-- `allowed`: `1` if the product may be outsourced to the supplier, otherwise
-  `0`.
-
-`data/demand.csv`
-
-- `month`, `channel_id`, `product_id`: demand key.
-- `demand_units`: forecast demand in units.
-
-`data/initial_inventory.csv`
-
-- `product_id`: SKU.
-- `initial_inventory_units`: finished-goods inventory at the start of January.
-
-`data/warehouse_capacity.csv`
-
-- `month`: planning period.
-- `space_capacity_units`: maximum end-of-month inventory space across products.
-
-`data/service_rules.csv`
-
-- `channel_id`, `product_id`: service-rule key.
-- `max_monthly_backorder_fraction`: maximum end-of-month backorder divided by
-  that month's demand.
-- `min_horizon_fill_rate`: minimum fulfilled sales divided by total demand over
-  the full horizon.
-
-`data/fulfillment_windows.csv`
-
-- `month`, `channel_id`, `product_id`: special contract key.
-- `min_sales_fraction_of_current_demand`: minimum in-month sales as a fraction
-  of the same month's demand.
-- `rule_note`: business explanation.
-
-## Feasibility Rules
-
-### Workforce Balance
-
-For every plant and month:
-
-```text
-workforce[t,p] = workforce[t-1,p] + hire[t,p] - fire[t,p]
-```
-
-January uses `initial_workforce` as the previous workforce. Workforce, hiring,
-and firing are integer worker counts. End-of-month workforce must lie between
-`min_workforce` and `max_workforce`. Monthly hires and fires must not exceed
-their plant caps.
-
-### Labor Capacity
-
-For every plant and month, regular production labor hours must not exceed:
-
-```text
-workforce[t,p] * regular_hours_per_worker_month
-* regular_efficiency[p] * regular_capacity_factor[t,p]
-```
-
-Overtime production labor hours must not exceed:
-
-```text
-workforce[t,p] * max_overtime_hours_per_worker_month
-* overtime_efficiency[p] * overtime_capacity_factor[t,p]
-```
-
-Labor hours for plant-product production equal:
-
-```text
-labor_hours_per_unit[product] / productivity_multiplier[plant,product]
-* produced_units
-```
-
-### Plant-Product Campaigns
-
-Production is allowed only for plant-product rows listed in
-`plant_product_parameters.csv`. For every listed plant-product-month:
-
-- production is zero before `qualified_from_month`,
-- positive production requires `setup = 1`,
-- if `setup = 1`, production must be at least
-  `min_batch_units_if_produced`,
-- production must not exceed `max_monthly_units` multiplied by the plant-month
-  regular availability factor,
-- setup cost is incurred when `setup = 1`.
+A setup cost is incurred whenever a plant-product campaign is active.
 
 ### Outsourcing
 
-For every supplier and month:
+The company may purchase finished goods from approved outsourcing suppliers.
 
-- total outsourced units from that supplier must be zero unless
-  `supplier_use = 1`,
-- if `supplier_use = 1`, total outsourced units must be at least
-  `min_monthly_units_if_used`,
-- total outsourced units must not exceed `total_monthly_capacity`,
-- fixed supplier cost is incurred when `supplier_use = 1`.
+A supplier can provide outsourced units in a month only if that supplier is
+activated for the month. If a supplier is activated, its total outsourced volume
+must satisfy the supplier’s minimum monthly usage requirement and must not exceed
+the supplier’s monthly total capacity. Activating a supplier incurs a fixed
+monthly cost.
 
-For every supplier-product-month:
+Supplier-product feasibility is also limited. A product may be outsourced from a
+supplier only if the supplier is approved for that product and the supplier has
+reached the required qualification month. Even when the supplier is active, the
+outsourced quantity of each product must remain within that supplier-product
+monthly capacity.
 
-- outsourcing is allowed only if `allowed = 1`,
-- outsourcing is zero before `qualified_from_month`,
-- outsourcing must not exceed `monthly_product_capacity` if the supplier is
-  active.
+Across the full planning horizon, each product’s total outsourced quantity must
+not exceed its allowed share of total fulfilled sales.
 
-For every product, total outsourced units over the horizon must not exceed
-`max_horizon_outsource_share` times total fulfilled sales of that product.
+### Inventory and Warehouse Use
 
-### Inventory Balance
+For each product, ending inventory is carried month to month. Inventory increases
+through regular production, overtime production, and outsourced supply, and
+decreases through fulfilled sales.
 
-For every product and month:
+January begins with the initial finished-goods inventory provided in the data.
 
-```text
-inventory[t,g] =
-inventory[t-1,g]
-+ sum_p regular_production[t,p,g]
-+ sum_p overtime_production[t,p,g]
-+ sum_s outsourcing[t,s,g]
-- sum_c sales[t,c,g]
-```
+Ending inventory consumes warehouse space according to each product’s warehouse
+space requirement. In every month, total warehouse space used by all products
+must stay within the available warehouse capacity.
 
-January uses `initial_inventory_units` as previous inventory.
+At the end of December, each product must meet its required terminal minimum
+inventory level.
 
-Warehouse space must satisfy:
+### Demand, Backorders, and Service
 
-```text
-sum_g warehouse_space_units[g] * inventory[t,g]
-<= space_capacity_units[t]
-```
+Demand is defined by month, sales channel, and product. Sales represent fulfilled
+demand or recovery of prior backorders.
 
-December ending inventory must be at least `terminal_min_inventory` for every
-product.
+For each channel-product combination, ending backorders carry forward from month
+to month. Backorders increase when demand is not fulfilled and decrease when
+sales are made. Initial backorders are zero, and all backorders must be cleared
+by the end of December.
 
-### Backorder Balance And Service
+Monthly backorders must stay within the service limit for each channel-product
+pair. The model must also meet each channel-product minimum fill-rate requirement
+over the full planning horizon.
 
-For every channel, product, and month:
+Some channel-product-month combinations have special fulfillment windows. These
+commitments require a minimum fraction of the current month’s demand to be served
+within that same month, rather than relying only on later backorder recovery.
 
-```text
-backorder[t,c,g] =
-backorder[t-1,c,g] + demand[t,c,g] - sales[t,c,g]
-```
+### Additional Operating Policies
 
-Initial backorders are zero. Ending December backorders must be zero for every
-channel-product pair.
+In addition to the core production and fulfillment logic, the plan must honor the
+extra policy rules provided in the additional rule files.
 
-Monthly backorders must not exceed:
+Promotion commitments require specified sales quantities or sales fractions to be
+fulfilled directly in the campaign month.
 
-```text
-max_monthly_backorder_fraction[c,g] * demand[t,c,g]
-```
+Warehouse zone rules restrict how much inventory from selected product families
+can be stored in particular warehouse zones.
 
-Horizon fulfilled sales must satisfy:
+Family changeover and tooling-budget rules limit how many campaigns within a
+product family can be active at a plant in the same month, reflecting tooling,
+changeover, and scheduling constraints.
 
-```text
-sum_t sales[t,c,g] >= min_horizon_fill_rate[c,g] * sum_t demand[t,c,g]
-```
+## Data Files
 
-For rows in `fulfillment_windows.csv`, same-month sales must satisfy:
+`data/config.json` provides global planning settings, including standard monthly
+regular hours per worker, maximum overtime hours per worker, wage rates, solver
+gap requirements, and the required solution schema.
 
-```text
-sales[t,c,g] >= min_sales_fraction_of_current_demand[t,c,g] * demand[t,c,g]
-```
+`data/months.csv` defines the 2026 planning months, their chronological order,
+quarters, and season labels.
 
-## Submission Schema
+`data/products.csv` describes the table SKUs, including sales price, raw material
+cost, labor requirement, inventory holding cost, backorder cost, warehouse space
+use, terminal inventory requirement, and maximum allowed outsourcing share.
 
-Submit `submissions/solution.csv` with exactly these columns:
+`data/channels.csv` defines sales channels, including channel-specific price
+multipliers and backorder penalty multipliers.
+
+`data/plants.csv` describes each production site, including initial workforce,
+workforce bounds, hiring and firing caps, hiring and firing costs, labor
+efficiency factors, raw-material cost multipliers, and fixed monthly overhead.
+
+`data/plant_product_parameters.csv` defines feasible plant-product production
+combinations, qualification timing, minimum batch sizes, monthly campaign caps,
+setup costs, and productivity multipliers.
+
+`data/plant_month_availability.csv` gives monthly plant availability factors for
+regular-time and overtime capacity.
+
+`data/outsourcing_suppliers.csv` lists the external finished-goods suppliers and
+their fixed monthly activation costs.
+
+`data/supplier_month_capacity.csv` gives each supplier’s monthly total capacity
+and minimum monthly usage requirement when activated.
+
+`data/supplier_product_terms.csv` defines which suppliers can provide which
+products, including unit costs, product-specific capacities, qualification
+months, and allowed-status flags.
+
+`data/demand.csv` provides monthly forecast demand by channel and product.
+
+`data/initial_inventory.csv` gives finished-goods inventory available at the
+start of January.
+
+`data/warehouse_capacity.csv` provides monthly warehouse space capacity.
+
+`data/service_rules.csv` defines monthly backorder limits and full-horizon
+fill-rate requirements by channel and product.
+
+`data/fulfillment_windows.csv` lists special channel-product-month commitments
+that require a minimum amount of current-month demand to be fulfilled in the
+same month.
+
+Additional operating rules are provided in:
+
+- `promotion_commitments.csv`
+- `warehouse_zone_capacity.csv`
+- `family_changeover_budget.csv`
+
+These files introduce promotion fulfillment requirements, warehouse-zone
+capacity restrictions, and product-family campaign limits.
+
+## Required Output
+
+Create:
+
+- `submissions/solution.csv`
+- `submissions/model.md`
+- `submissions/solve_log.md`
+
+Your `solution.csv` must use this exact schema:
 
 ```csv
 variable,month,product,plant,supplier,channel,quantity
+workforce,2026-01,,P_NORTH,,,520
+hire,2026-01,,P_NORTH,,,0
+fire,2026-01,,P_NORTH,,,0
+regular_production,2026-01,TBL_STD,P_NORTH,,,1000
+overtime_production,2026-01,TBL_STD,P_NORTH,,,0
+setup,2026-01,TBL_STD,P_NORTH,,,1
+supplier_use,2026-01,,,S_FAST,,1
+outsourcing,2026-01,TBL_STD,,S_FAST,,500
+sales,2026-01,TBL_STD,,,C_RETAIL,1200
+backorder,2026-01,TBL_STD,,,C_RETAIL,0
+inventory,2026-01,TBL_STD,,,,8000
 ```
 
 Allowed variables are:

@@ -11,6 +11,11 @@ contraflow and traffic-control treatment. After a scenario is realized, route
 each bus through a sequence of pickup-to-shelter trips and decide how many
 people, wheelchair passengers, and pets remain unserved or shelter in place.
 
+You are supporting an emergency operations center that must prepare a
+bus-based evacuation plan for wildfire-threatened neighborhoods. Work inside
+this task directory, read the full problem statement and every file under
+`data/`, then create:
+
 The goal is to minimize the risk-adjusted operating cost. Costs include shelter
 opening, bus staging, corridor treatment, bus operating time, smoke exposure,
 late pickups, unserved demand, and a tail-risk surcharge for expensive
@@ -145,3 +150,7 @@ Include every bus in `staging`, every shelter in `shelters`, every corridor in
 `contraflow`, and every scenario in `scenario_plans`. Each scenario must
 include an `unserved` row and a `shelter_in_place` row for every pickup site,
 even when the quantities are zero.
+
+## Calculation conventions
+
+Require backup power whenever priority_class is medical OR medical_share ≥ 0.20. Every shelter must meet the scenario minimum smoke rating. Count pickup departures in fixed 15-minute buckets starting at minute zero. Weight ordinary unserved and shelter-in-place penalties by class: medical 2.1, high 1.55, standard 1, remote 0.9. Charge each shelter 6 × max(0, evacuees − 0.9 × capacity)² for crowding.

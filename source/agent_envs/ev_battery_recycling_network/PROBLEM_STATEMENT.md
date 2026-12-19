@@ -33,7 +33,7 @@ recovery.
   including mode, distance, capacity, per-kilometer cost, emissions, and
   chemistry eligibility.
 
-## Required Plan
+## Required Output
 
 Create `submissions/solution.csv` with the exact schema:
 
@@ -90,3 +90,7 @@ transshipment.
 
 The evaluator recomputes feasibility and objective value from the public data
 and the submitted plan.
+
+## Calculation conventions
+
+Remanufacturing requires a reman_certified testing center. If the originating market has traceability_score < 0.74, that center must also have audit_upgrade. Equality at 0.74 does not trigger the extra condition.

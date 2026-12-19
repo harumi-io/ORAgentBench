@@ -33,7 +33,8 @@ def discover_tasks(requested: list[str] | None) -> list[str]:
         path.name
         for path in sorted(env_root.iterdir())
         if path.is_dir()
-        and (path / "AGENT_BRIEF.md").exists()
+        and (path / "PROBLEM_STATEMENT.md").exists()
+        and not (eval_root / path.name / 'multi_step.json').exists()
         and (eval_root / path.name / "scripts" / "solve_reference.py").exists()
         and (eval_root / path.name / "scripts" / "evaluate_solution.py").exists()
     ]
@@ -108,14 +109,14 @@ def numeric(value: Any) -> float | None:
     return number if math.isfinite(number) else None
 
 
-def comparable_objective(evaluation: dict[str, Any]) -> tuple[float, str, str]:
+def comparable_objective(evaluation: dict[str, Any], task_name: str) -> tuple[float, str, str]:
     profit = numeric(evaluation.get("profit"))
     if profit is not None:
         return profit, "profit", "maximize"
     for key in ("objective", "score", "total_cost"):
         value = numeric(evaluation.get(key))
         if value is not None:
-            return value, key, "minimize"
+            return value, key, "maximize" if task_name == "cycling_network_design" else "minimize"
     raise ValueError("evaluator did not report objective, score, total_cost, or profit")
 
 
@@ -217,19 +218,13 @@ def generate_for_task(task_name: str, args: argparse.Namespace) -> dict[str, Any
     evaluation = run_evaluator(args.python, evaluator_path, output_path, env_dir)
     if not evaluation.get("feasible"):
         raise RuntimeError(f"reference solution for {task_name} failed evaluation: {evaluation}")
-    reference_objective, objective_source, objective_sense = comparable_objective(evaluation)
+    reference_objective, objective_source, objective_sense = comparable_objective(evaluation, task_name)
     try:
         best_bound, bound_source = extract_bound(solver_payload)
     except ValueError:
         best_bound, bound_source = None, None
     bound_sense = "upper" if objective_sense == "maximize" else "lower"
-    quality_formula = (
-        "clip(1 + (O - R) / (B - R), 0, 2) if B exists and B - R >= max(abs(R), 1e-8) * mip_gap; otherwise let d=(O - R)/(max(abs(R), 1e-8)*mip_gap), quality=clip(2+d if d>=-1 else 1.5+0.5*d, 0, 2); if no R, quality = 2"
-        if objective_sense == "maximize"
-        else "clip(1 + (R - O) / (R - B), 0, 2) if B exists and R - B >= max(abs(R), 1e-8) * mip_gap; otherwise let d=(R - O)/(max(abs(R), 1e-8)*mip_gap), quality=clip(2+d if d>=-1 else 1.5+0.5*d, 0, 2); if no R, quality = 2"
-    )
-    if best_bound is None:
-        quality_formula = "clip(2 + 24 * signed_improvement / max(abs(R), 1e-8), 0, 2)"
+    quality_formula = "clip(2 - 24 * round(-signed_improvement / max(abs(R), 1e-8), 12), 0, 2)"
     metrics = {
         "task_name": task_name,
         "generated_at": datetime.now(timezone.utc).isoformat(),

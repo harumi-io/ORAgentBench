@@ -1,3 +1,7 @@
+# Agent Brief: Hybrid Telehealth Appointment Scheduling
+
+You are helping an ambulatory clinic place in-person and telehealth appointments into a three-day schedule. Read `/app/PROBLEM_STATEMENT.md` and every file under `/app/data/`, build an optimization model, and submit the required files under `/app/submissions`.
+
 # Hybrid Telehealth Appointment Scheduling
 
 A clinic is blending in-person visits and telehealth appointments across several specialties. Each patient has a required specialty, appointment type, timing window, priority, and possible mode restrictions. Some patients have a preferred clinician because of continuity of care, and a small number require that clinician.

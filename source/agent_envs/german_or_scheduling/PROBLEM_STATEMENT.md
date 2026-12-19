@@ -274,3 +274,7 @@ C066,postponed,,,
 
 For scheduled cases, `day`, `room_id`, and `planned_start_minute` are required.
 For postponed cases, leave those fields blank.
+
+## Calculation conventions
+
+Robust room end is room end + 0.65 × total_sd. Charge 12 per regular overtime minute and 3 per robust overtime minute. Charge 0.8 per idle minute beyond 20 between consecutive cases in a room. If the first start is more than 35 minutes after opening, charge the entire delay in minutes.
