@@ -77,10 +77,10 @@ class listed in `service_requirements.csv`, the accepted TEU must meet the
 minimum listed value. Rejections are still allowed, but they must respect these
 portfolio-level service floors.
 
-The provider has a modal-shift commitment. Across accepted TEU, both the advance
-reservation plan and every scenario plan must keep at least the configured share
-of TEU on rail or inland-waterway lanes. Emergency all-road recovery is allowed
-only when the rest of the plan still meets this commitment.
+The modal-shift commitment is measured in TEU-legs. Count each accepted
+order's TEU once per lane traversed. Rail and inland-waterway TEU-legs must
+reach the configured share of all TEU-legs in the advance reservation plan
+and separately in every scenario plan.
 
 ## Data Dictionary
 

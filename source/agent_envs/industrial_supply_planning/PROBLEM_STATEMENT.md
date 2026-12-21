@@ -357,7 +357,22 @@ overtime_production,2026-01,BINDER_LOWCO2,P_NORTH,,,0
 ship_plant_dc,2026-01,BINDER_FASTSET,P_RIVER,D_CHICAGO,RAIL,500
 ```
 
-Use one row per positive decision. You may include zero rows;
+Use one row per positive decision. Zero rows are optional. Include `month`
+on every row. Use the following `variable` names and IDs; leave dashes blank.
+Use `quantity_tons` for tonnage or the indicated binary flag.
+
+| variable | item | from | to | mode_id | value |
+|---|---|---|---|---|---|
+| `regular_production`, `overtime_production` | product | plant | — | — | tons |
+| `product_setup` | product | plant | — | — | 0 or 1 |
+| `procure_material` | material | plant | — | — | tons |
+| `plant_open`, `startup` | — | plant | — | — | 0 or 1 |
+| `use_plant_dc` | — | plant | DC | — | 0 or 1 |
+| `use_dc_customer` | — | DC | customer | — | 0 or 1 |
+| `ship_plant_dc` | product | plant | DC | mode | tons |
+| `ship_dc_customer` | product | DC | customer | mode | tons |
+| `inventory` | product | DC | — | — | tons |
+| `shortage` | product | customer | — | — | tons |
 
 ## Calculation conventions
 

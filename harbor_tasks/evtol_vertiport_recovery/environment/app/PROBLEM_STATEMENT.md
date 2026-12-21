@@ -72,8 +72,9 @@ must be at least the scenario-adjusted route duration.
 
 Every aircraft schedule must be time ordered. An aircraft can only start an
 action from its current vertiport, cannot run overlapping actions, cannot move
-before its scenario release time, must observe its turnaround time between
-non-charging actions, and must keep enough battery reserve after every flight.
+before its scenario release time, and must keep enough battery reserve after every flight.
+After a passenger or repositioning flight, the aircraft must complete turnaround
+before starting any action, including charging.
 
 `data/aircraft_service_windows.csv` lists scenario-specific standby or
 inspection windows. During such a window, the named aircraft must be idle at the
@@ -98,7 +99,8 @@ rule, not a soft cost.
 
 For each scenario and time slot:
 
-- Departures and arrivals at a vertiport consume pad capacity.
+- Departures consume pad capacity in `start_slot` and arrivals in the last
+  occupied flight slot (`end_slot` minus one).
 - Charging sessions consume charger capacity and grid headroom.
 - Flights consume the capacity of their route corridor for each occupied slot.
 - Scenario-specific corridor controls in `data/corridor_slot_controls.csv`

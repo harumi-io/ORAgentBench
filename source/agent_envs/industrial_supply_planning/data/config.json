@@ -8,6 +8,6 @@
   "feasibility_tolerance": 1e-5,
   "binary_tolerance": 1e-6,
   "planning_horizon_months": 6,
-  "solution_schema": "variable,month,item,from,to,quantity_tons",
+  "solution_schema": "variable,month,item,from,to,mode_id,quantity_tons",
   "notes": "All data are anonymized and represent a realistic industrial planning structure."
 }

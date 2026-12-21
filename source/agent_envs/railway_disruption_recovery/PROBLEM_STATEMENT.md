@@ -86,6 +86,11 @@ turnback station.
 
 ## Calculation conventions
 
+For the published timetable, `planned_departure` marks the start of the
+origin dwell. Include the train's minimum dwell at the origin and every
+intermediate stop when computing planned arrival from segment running times.
+The timetable is a delay baseline, not a lower bound on departure times.
+
 Within each segment conflict group, separate entry times by the largest listed headway in
 the group. Compare final arrival to the planned arrival at the actual final station,
 including short turns. Charge positive delay minutes times priority and the configured

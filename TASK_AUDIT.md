@@ -28,7 +28,11 @@ Examples of changes beyond removal of the appendix:
 
 `python3 -m unittest discover -s tests` rebuilds all single-step public packets,
 checks private verifier exports and tests the public/private boundary. Against the
-V3 base, check `git diff dc109b8 -- 'harbor_tasks/*/tests/**' 'harbor_tasks/*/solution/**' 'harbor_tasks/*/environment/app/data/**' 'harbor_tasks/*/environment/app/submissions/**'` for drift.
+V3 base, check `git diff dc109b8 -- 'harbor_tasks/*/tests/**' 'harbor_tasks/*/solution/**' 'harbor_tasks/*/environment/app/submissions/**'` for drift.
+The only differences under `environment/app/data/` are corrected CSV header
+declarations in `IndustryOR_26`, `IndustryOR_34_medium` and `industrial_supply_planning`.
+Their previous headers omitted `labor_pool_id`, `slot_id` and `mode_id`, respectively.
+The grader rejected all three layouts. Instance parameters are unchanged.
 
 Replaying one saved passing submission per task through the private graders gave
 the same feasibility, rounded loss, quality and pass classifications on all 99.

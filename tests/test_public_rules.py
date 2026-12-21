@@ -14,6 +14,22 @@ def packet(root):
 
 
 class PublicRulesTest(unittest.TestCase):
+    def test_declared_csv_columns_match_submission_templates(self):
+        for template in export.DEFAULT_OUTPUT_DIR.glob('*/environment/app/submissions/solution_template.csv'):
+            config = template.parents[1] / 'data/config.json'
+            if not config.exists():
+                continue
+            data = json.loads(config.read_text())
+            columns = data.get('solution_columns', data.get('solution_schema'))
+            if columns is None:
+                continue
+            with self.subTest(task=template.parents[3].name), template.open(newline='') as stream:
+                if isinstance(columns, dict):
+                    columns = columns['columns']
+                elif isinstance(columns, str):
+                    columns = columns.split(',')
+                self.assertEqual(columns, next(csv.reader(stream)))
+
     def test_curbside_cannot_split_a_job_between_outcomes(self):
         task = export.DEFAULT_OUTPUT_DIR / 'curbside_delivery_slot_coordination'
         app = task / 'environment/app'

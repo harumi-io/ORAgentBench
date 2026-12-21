@@ -27,6 +27,9 @@ Use `row_type=clean_shipment` for clean packages sent from a hub to a store, `ro
 
 ## Calculation conventions
 
+Only dirty stock on hand at the start of the day can be washed. Clean packages
+from that wash are available for shipment and use the same day.
+
 At each store on each day, returns must equal the return rate times served orders within
 0.0001 × max(1, served orders).
 
