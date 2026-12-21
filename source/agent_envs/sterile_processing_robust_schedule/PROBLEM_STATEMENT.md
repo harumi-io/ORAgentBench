@@ -162,3 +162,5 @@ Per processed set charge 1.2 × tray wash_minutes + 1.9 × assembly_minutes + 0.
 cycle_minutes using nominal times. Add 27 × wet_pack_risk_multiplier for a wet-pack-sensitive sterilizer.
 Per supplied set multiply collision_risk × robot_collision_penalty_weight by 0.12 if not robot-pack
 eligible, otherwise 0.04 if reprocessed and zero otherwise.
+
+Unless otherwise specified, numerical comparisons use a tolerance of 1e-7.

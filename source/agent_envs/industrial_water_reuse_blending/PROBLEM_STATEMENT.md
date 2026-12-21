@@ -24,3 +24,9 @@ Write `/app/submissions/solution.csv` with columns:
 `row_type,source_id,user_id,value`
 
 Use `row_type=flow` for reused-water flow from a source to a user and `row_type=shortfall` for unmet demand by user. Leave the unused source field blank for shortfall rows.
+
+## Calculation conventions
+
+For each user allow 0.0001 × max(1, demand) on demand balance. Each pollutant load may
+exceed the specified concentration times delivered volume by at most 0.0001 × max(1,
+delivered volume).

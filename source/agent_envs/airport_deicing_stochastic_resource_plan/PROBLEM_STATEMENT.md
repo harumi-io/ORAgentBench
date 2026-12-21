@@ -38,3 +38,11 @@ Use:
 - `serve` rows for scenario service decisions. Put scenario, bank, and zone ids in the row.
 
 Truck and served-flight values should be integer quantities. Fluid values may be fractional gallons. Include one `truck`, one `type_i`, and one `type_iv` row for every zone. Zero service rows may be omitted.
+
+## Calculation conventions
+
+Per served flight charge delay_penalty_per_flight × taxi_delay_min / 10. Multiply both
+fluid requirements by fluid_use_multiplier. Charge runoff on the combined gallons used ×
+(1 − glycol_capture_rate) × runoff_multiplier. Add staging costs once, probability-weight
+delay, cancellation and runoff costs, then add critical_tail_penalty times the largest
+scenario total of unserved flights across all banks.

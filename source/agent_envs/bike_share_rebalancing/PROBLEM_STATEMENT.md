@@ -242,3 +242,11 @@ each vehicle using positive integer `stop_sequence` values starting at 1.
 At least one of the two deltas must be nonzero on every submitted stop.
 
 Times are minutes after midnight.
+
+## Calculation conventions
+
+For each station and bike type, multiply the amount outside its final target interval by
+that type’s station priority and the corresponding shortage or surplus rate. Add fixed
+dispatch, travel including depot return, and required handling costs. Round total cost to
+six decimal places. Unless otherwise specified, numerical comparisons use a tolerance of
+1e-8.

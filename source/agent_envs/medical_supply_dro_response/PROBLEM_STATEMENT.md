@@ -184,3 +184,5 @@ rounding to whole trips. Calculate cumulative service targets using cumulative d
 Add first-stage costs once, then expected scenario cost, ambiguity_radius times the difference between
 maximum and minimum scenario costs, and tail_risk_weight times the probability-weighted upper-tail mean
 at tail_risk_alpha. The ambiguity term uses the full scenario range.
+
+Demand balances allow an absolute error of 0.0001 × max(1, demand).

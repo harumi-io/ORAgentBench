@@ -110,3 +110,13 @@ Allowed row types:
 
 Quantities are in kiloliters and must be nonnegative finite numbers. Omitted
 feasible movements are treated as zero.
+
+## Calculation conventions
+
+Charge regular shipments once, including carbon. Scenario costs include active stops,
+deliveries with carbon charges, depot and station ending inventory, emergency purchases
+and shortages. Add (1 − epsilon) times expected scenario cost and epsilon times the
+largest scenario cost to regular cost. Numerical tolerance is 1e-6.
+
+Here epsilon is ambiguity_worst_case_weight. Count one active stop per depot, station and
+period with positive combined delivery across products in that scenario.

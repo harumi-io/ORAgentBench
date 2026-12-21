@@ -92,8 +92,7 @@ recovery surge that the ward cannot staff.
 
 Cleaning/reset time follows each case before the room can accept the next
 patient. Isolation or terminal-clean cases take extra care. Clean cases should
-not be placed after contaminated or isolation work in the same room unless the
-room is effectively ending that day.
+not be placed after contaminated or isolation work in the same room as the immediately following case.
 
 Protected windows are listed in `data/protected_windows.csv`. They are not idle
 time. They are reserved for high-priority access and should not be consumed by
@@ -278,3 +277,16 @@ For postponed cases, leave those fields blank.
 ## Calculation conventions
 
 Robust room end is room end + 0.65 × total_sd. Charge 12 per regular overtime minute and 3 per robust overtime minute. Charge 0.8 per idle minute beyond 20 between consecutive cases in a room. If the first start is more than 35 minutes after opening, charge the entire delay in minutes.
+
+Use the sum of the five means from induction through emergence for patient time and the
+inclusive long-case threshold. Add cleaning, reset and applicable terminal cleaning for
+room occupancy. Use total_or_sd for total_sd. Check PACU occupancy at 15-minute points
+from minute 450 through 1140 inclusive, counting arrivals but excluding departures. Check
+other resources on actual intervals. The clean-after-dirty restriction concerns adjacent
+cases. If any member of a linked group is scheduled, schedule all of them.
+
+Charge 7500 / priority_level for each postponement, 900 / priority_level per planning day
+late or 35 per day early, and 80 for missing a nonblank room preference. Per team and day,
+charge 70 per distinct room beyond the first. Assess both overtime terms per case relative
+to regular_end_minute. Round the total to six decimal places. The timing tolerance is 1e-8
+minutes and the start grid allows 1e-6 of a grid step.

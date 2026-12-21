@@ -1,4 +1,46 @@
-# Specification audit · revision 3
+# Specification audit · revision 4
+
+Base: Harumi V3 `dc109b8`. The 99 single-step tasks use the same private grading
+code, targets, instances and submission templates. Only the materials presented
+to the solver change. The exporter adds a short grading note with the direction
+and pass rule. It no longer embeds Python or an invocation command.
+
+### Review method
+
+Compare the public narrative and data with the private evaluator. Check numeric
+literals absent from the statement, including thresholds and unit conversions,
+then inspect how the evaluator combines fields. A missing business rule belongs
+in the brief. Choosing variables, deriving a formulation, implementing feasibility
+checks and designing a solution algorithm belong to the agent.
+
+Examples of changes beyond removal of the appendix:
+
+| Task | Rule that matters for independent implementation |
+|---|---|
+| German OR | PACU sampling grid, clinical intervals and costs for postponement, timing and room choices |
+| Green hydrogen | Critical shortfall above 0.01 kg is limited to two consecutive hours; hourly caps and daily service floors still apply |
+| Flood relief | Road directionality, service order, concurrent modes, boat arrival versus unloading and return |
+| Kidney exchange | Cycle versus chain failure costs and per-structure scenario range |
+| IndustryOR 17, 27 and 96 | Conditional independence, machine-hour accounting and pattern charges |
+| Tower coverage, railway and wildfire | Service valuation, connection weights and timing of exposure and late costs |
+
+### Verification and limits
+
+`python3 -m unittest discover -s tests` rebuilds all single-step public packets,
+checks private verifier exports and tests the public/private boundary. Against the
+V3 base, check `git diff dc109b8 -- 'harbor_tasks/*/tests/**' 'harbor_tasks/*/solution/**' 'harbor_tasks/*/environment/app/data/**' 'harbor_tasks/*/environment/app/submissions/**'` for drift.
+
+Replaying one saved passing submission per task through the private graders gave
+the same feasibility, rounded loss, quality and pass classifications on all 99.
+The federated learning objective varies at floating-point summation precision
+with Python hash order. In a separate hydrogen boundary check, 0.011 kg shortfall
+for a critical customer in two consecutive hours passed; a third failed.
+
+These are compatibility checks, not agent scores. A numeric scan cannot detect every
+missing interpretation. Independent reconstruction from the briefs and fresh agent
+runs are still needed to assess ambiguity and difficulty.
+
+## Specification audit · revision 3
 
 The single-step contract now includes the complete public calculation in `PROBLEM_STATEMENT.md`,
 including parsing, tolerances, rounding and error conditions. This covers one-shot consumers that

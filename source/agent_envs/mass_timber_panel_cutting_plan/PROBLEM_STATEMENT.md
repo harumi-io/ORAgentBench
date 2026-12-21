@@ -23,3 +23,9 @@ Write `/app/submissions/solution.csv` with columns:
 `pattern_id,panels_used`
 
 Include only patterns used with a positive number of panel-equivalent batches. Decimal values are allowed.
+
+## Calculation conventions
+
+Per pattern use, add panel cost, cut minutes times the lot labor rate, trim area times the
+disposal rate and pattern_cost_adjustment. Charge holding per piece above component
+demand.

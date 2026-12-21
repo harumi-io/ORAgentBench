@@ -143,3 +143,13 @@ Submit `submissions/solution.json` with this shape:
 Use one order object for every order in `orders.csv`. For accepted orders, the
 scenario list must cover every scenario exactly once. For rejected orders,
 `reserved_path` and `scenario_plans` must be empty.
+
+## Calculation conventions
+
+Days start at minute zero with day 1 and last 1440 minutes. Charge lateness proportionally
+in hours per TEU. First-stage costs cover rejection, booking and contract activation and
+shortfalls. Add expected scenario costs plus tail_risk_weight times their upper-tail mean.
+The upper-tail mean averages the most expensive 1 − tail_risk_alpha of scenario
+probability, taking only the required fraction of the boundary scenario.
+
+Unless otherwise specified, numerical comparisons use a tolerance of 1e-6.

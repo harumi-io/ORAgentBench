@@ -257,3 +257,14 @@ For scheduled cases, leave no blank `block_id`, `sequence`, or `start_minute`.
 For deferred cases, leave `block_id`, `sequence`, and `start_minute` blank. Do
 not include rows for emergency cases; they are represented only through the
 scenario data.
+
+## Calculation conventions
+
+For each occupied block add emergency minutes to scenario finish and compare to regular
+minutes for overtime or idle time. Each PACU stay overlapping any part of a bucket counts
+for the whole bucket. Charge excess beds times bucket hours at the overflow rate. Add
+first-stage cost, expected scenario cost and tail_risk_weight times the upper-tail mean of
+scenario costs. The upper-tail mean averages the most expensive 1 − tail_risk_alpha of
+scenario probability, taking only the required fraction of the boundary scenario.
+
+Unless otherwise specified, numerical comparisons use a tolerance of 1e-6.

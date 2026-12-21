@@ -134,3 +134,14 @@ For a downlink:
 - `request_id` identifies the image data being transmitted;
 - `mode` is `downlink`;
 - `quantity` is the GB transmitted on that row.
+
+## Calculation conventions
+
+A request earns mission_value × value_multiplier only when observed, usable and fully
+downlinked. The critical and value floors use all usable requests as denominators.
+Penalize each usable but undelivered critical request. Award the stereo bonus once per
+fully delivered pair and charge for every GB downlinked. Deduct fixed observation costs
+once from expected profit. Subtract tail_risk_weight times the upper-tail mean of positive
+target-profit shortfalls (zero when the target is met), using scenario profits before
+first-stage charges. Average the worst 1 − tail_risk_alpha of probability, including a
+fractional boundary scenario if needed.

@@ -243,3 +243,11 @@ setup,2026-01,,,CORE_I,,1
 
 Production and shipment quantities are finished units. `setup` rows are binary
 and must use `0` or `1` in the same `quantity` column.
+
+## Calculation conventions
+
+Apply raw-material cost to stage B units before yield loss, and holding cost to closing
+released inventory. Each active monthly product setup consumes every listed setup-hour
+requirement for that product. Charge regular processing rates on all machine hours,
+including setup and overtime, plus the overtime premium on excess hours only. Charge setup
+per active month and the restart penalty per campaign start.

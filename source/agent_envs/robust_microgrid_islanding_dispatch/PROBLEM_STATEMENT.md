@@ -123,7 +123,7 @@ Start with:
 - `data/scenarios.csv`
 - `data/scenario_hourly.csv`
 
-Use the public validator below and record your checks in
+Build your own feasibility checks from the data and record them in
 `submissions/solve_log.md`.
 
 ## Required Output
@@ -172,4 +172,10 @@ Generator reserve is bounded by committed headroom and ramp-up capability. Stora
 reserve use unused discharge capacity (derated for EVs). Island inertia sums committed generator scores
 plus grid-forming storage end SOC / 100 × inertia_score_per_100kwh. Check the grid-forming reserve
 fraction against reserve_requirement_kw. Rebound adds the specified fraction of each prior curtailment at
-its rebound_hour. Use expected cost plus tail_risk_weight times the upper-tail probability mean.
+its rebound_hour.
+
+Power balance, renewable allocation and state-of-charge equalities allow 0.001 absolute
+error; other numerical comparisons use 1e-5. Add expected scenario cost and
+tail_risk_weight times its upper-tail mean. The upper-tail mean averages the most
+expensive 1 − tail_risk_alpha of scenario probability, taking only the required fraction
+of the boundary scenario.

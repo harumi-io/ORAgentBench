@@ -50,3 +50,9 @@ Also write the required model, solver, and solve-log artifacts described in `/ap
 A feasible plan should behave like an auditable blood-bank ledger. For every hospital and day, available units come from the previous day's aged inventory plus any fresh order. Transfused units reduce the available bucket they come from, younger ending inventory becomes one day older overnight, and fifth-day inventory leaves the system through transfusion or expiry.
 
 Shortage is allowed only as a last-resort accounting variable and must remain within the daily service floor. Reserve stock is checked after the day's transfusions, expiry, and aging. Because all hospitals draw from the same supplier allocation, the plan should coordinate ordering across the network rather than treating each hospital in isolation.
+
+## Calculation conventions
+
+Demand and age-bucket balances allow 0.0001 absolute error. Charge holding and check
+reserves on carried stock after transfusion and expiry. Charge waste on unused age-five
+units.

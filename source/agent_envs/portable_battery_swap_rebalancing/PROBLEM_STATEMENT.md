@@ -58,3 +58,5 @@ Service should be protected first: unmet demand is allowed only within the publi
 ## Calculation conventions
 
 Charge holding_cost_per_battery × (ending charged inventory + 0.35 × ending depleted inventory) at each kiosk each day.
+
+Both daily inventory balances allow 0.0001 absolute error.

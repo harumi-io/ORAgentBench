@@ -25,3 +25,10 @@ Write `/app/submissions/solution.csv` with columns:
 `row_type,site_id,period,value`
 
 Use `row_type=grid_import`, `charge`, `discharge`, `soc`, or `unserved`. Include positive operating values and enough SOC rows for the evaluator to audit the state trajectory.
+
+## Calculation conventions
+
+Use one-hour periods. Charge cycle cost on the sum of charge and discharge, and peak cost
+on the maximum simultaneous grid import summed over sites. For power balance and closing
+state of charge respectively, allow 0.0001 times the greater of one and the base load or
+battery capacity.

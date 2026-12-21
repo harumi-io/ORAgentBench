@@ -1,11 +1,22 @@
-## Harumi revision 3 — single-step tasks
+## Harumi revision 4 — private grader
 
-All 99 single-step statements now include an executable specification of feasibility and the
-objective. The last section shows how to run it on a candidate. It is generated from the same
-validator as the private grader; the reference solution, objective target and bound stay private.
-The statement is longer, including for one-shot runs. Start a new study and record the commit;
-do not reuse responses or combine scores across versions. The eight replanning tasks retain their
-existing protocol. See the [audit](TASK_AUDIT.md) for changes and limits of the validation.
+The 99 single-step tasks give agents a written brief, data and submission templates.
+Agents must implement their own checks. Mount only the public environment for the solve;
+run the grader separately on the submitted artifact. The eight replanning tasks retain
+their existing protocol. See [the audit](TASK_AUDIT.md) for verification and limits.
+
+V4 keeps the V3 instances, private evaluators, reference targets and loss rule below.
+Use a new study ID and pin the commit. Do not reuse V3 answers as V4 measurements.
+For a matched comparison hold model, effort, tools and budgets fixed and report
+feasibility, loss below 1% and loss below 5%. The comparison measures the combined
+effect of removing validator access and revising the briefs.
+
+### Harumi revision 3 — validator provided (`dc109b8`)
+
+V3 included an executable feasibility and objective validator in every single-step
+statement. The reference solution, objective target and bound stayed private.
+
+### Single-step scoring in V3 and V4
 
 For a feasible submission let `loss = (candidate − reference) / max(abs(reference), 1e-8)`
 for minimization; reverse the numerator for maximization. Round loss to 12 decimal places.
@@ -350,8 +361,8 @@ Keep the public and hidden boundaries strict:
 
 - Public problem statements, data, and templates belong in
   `environment/app/`.
-- Keep the authoritative evaluator and reference metrics in `tests/`. The single-step exporter
-  embeds only the feasibility and objective validator in the public statement.
+- Keep the evaluator and reference metrics in `tests/`. Put operational rules, units,
+  thresholds and formulas in the brief or data, without checker code or solution methods.
 - Reference solvers and oracle assets belong in `solution/`.
 - Keep provenance-only files, solved submissions, private targets and scoring assets out of the public packet.
 

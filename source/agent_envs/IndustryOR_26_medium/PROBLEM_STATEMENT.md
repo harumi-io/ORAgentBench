@@ -218,3 +218,8 @@ assign,MON,LEAD_14_8H,1
 
 Each `staff_count` is a nonnegative whole number of people assigned to that
 template on that day. Rows with zero counts are allowed, but are not required.
+
+## Calculation conventions
+
+Use the shift template’s contract_type for night recovery, weekly role and contract
+limits, and the relief share. The denominator for that share is total staff assignments.

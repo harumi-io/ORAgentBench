@@ -153,3 +153,16 @@ selected.
 ## Calculation conventions
 
 Multiply edge failure_probability by the scenario failure_multiplier. Add long_courier_additive only for travel_hours > 4.5. Clip the resulting failure probability to [0.02, 0.86] before subtracting it from one.
+
+A weak crossmatch is strictly below risky_crossmatch_threshold. Pool lab capacity by
+region and day. For each structure and scenario, multiply transplant values by
+value_multiplier. A cycle earns their sum times the product of all success probabilities,
+less cycle_cancel_penalty per link times the probability of any failure. Add
+embedded_two_cycle_bonus once for a three-cycle with reverse arcs available for at least
+two links.
+
+Each chain link earns its value times the probability that every link through it succeeds,
+less chain_break_penalty times the complementary probability. In either structure charge
+travel_cost_per_hour for all listed travel hours regardless of success. For each structure
+separately, subtract tail_risk_weight times its scenario value range from its
+probability-weighted mean. Sum these scores.

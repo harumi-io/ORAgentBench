@@ -149,3 +149,5 @@ Use the tight supply column only in OXYGEN_TIGHT. Shortage is positive demand mi
 max(0, supply − demand − 18) tonnes. Measure tardiness at casting finish. Each consecutive casting gap
 must lie between zero and max_gap_min and costs 4 times its absolute deviation from target_gap_min.
 Multiply scenario costs by the scenario weight and scenario_risk_weight_scale before summing.
+
+Unless otherwise specified, numerical comparisons use a tolerance of 1e-7.

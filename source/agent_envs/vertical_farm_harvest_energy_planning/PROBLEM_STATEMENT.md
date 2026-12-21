@@ -73,3 +73,8 @@ Allowed `row_type` values are:
 
 Values must be nonnegative numeric quantities. Omit zero rows or include them
 with value `0`; the evaluator aggregates rows by their valid dimensions.
+
+## Calculation conventions
+
+Match yield plus shortage to each crop-day demand within 0.0001 kg. Apply quality
+penalties per tray and shortage penalties per missing kg.

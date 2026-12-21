@@ -53,7 +53,7 @@ Start with:
 - `data/treatment_capacity.csv`
 - `data/energy_tariffs.csv`
 
-Use the public validator in `PROBLEM_STATEMENT.md` and record your checks in
+Build your own feasibility checks from the data and record them in
 `submissions/solve_log.md`.
 
 ## Required Output

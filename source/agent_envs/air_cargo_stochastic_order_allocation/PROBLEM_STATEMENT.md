@@ -33,3 +33,11 @@ Write `/app/submissions/solution.csv` with columns:
 `row_type,order_id,aircraft_id,value`
 
 Use `assign` rows only. Put an order id and aircraft id in each accepted assignment row, with value `1`. Orders not listed are treated as not accepted. Zero-valued rows may be omitted.
+
+## Calculation conventions
+
+Count only orders that show up in each scenario. An accepted order earns revenue less
+handling and aircraft cost per kg times weight. Charge lost booking penalties on rejected
+orders. Segment service is expected accepted weight divided by expected showing weight
+(tolerance 1e-7). Subtract priority_tail_penalty times the largest scenario sum of
+rejected showing priority weights from expected profit after carbon charges.

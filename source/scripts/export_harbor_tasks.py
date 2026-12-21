@@ -382,34 +382,20 @@ def write_tests(task_name: str, task_dir: Path) -> None:
     write_executable(tests_dir / "test.sh", test_sh)
 
 
-def write_public_rules(task_dir: Path) -> None:
-    # The raw arm reads the statement, not arbitrary Python files. Ship the
-    # contract inline, generated from the same portable code as the verifier.
-    app = task_dir / 'environment' / 'app'
-    tests_dir = task_dir / 'tests'
-    reference = json.loads((tests_dir / REFERENCE_METRICS_FILENAME).read_text())
-    statement = app / 'PROBLEM_STATEMENT.md'
-    checker = (tests_dir / 'evaluate_solution.py').read_text()
-    suffix = 'json' if (app / 'submissions/solution_template.json').exists() else 'csv'
-    # sync_harbor_sources may have mirrored a previous generated appendix.
+def write_grading_note(task_dir: Path) -> None:
+    reference = json.loads((task_dir / 'tests' / REFERENCE_METRICS_FILENAME).read_text())
+    statement = task_dir / 'environment/app/PROBLEM_STATEMENT.md'
+    # The source mirror can contain a previous export's appendix.
     narrative = statement.read_text().split('\n## Exact feasibility and objective rules\n')[0]
+    narrative = narrative.split('\n## Submission grading\n')[0]
     statement.write_text(narrative.rstrip() + f'''
 
-## Exact feasibility and objective rules
+## Submission grading
 
-{reference['objective_sense'].capitalize()} the `{reference['reference_objective_source']}` returned by the public validator below.
-Its formulas, units, rounding, constraints and tolerances take precedence over the narrative.
-A pass requires feasibility and less than 5% loss relative to the absolute value of
-the private reference (floor 1e-8). Matching or improving on it earns full credit.
-You may use this validator locally. From the task directory, run:
-
-```sh
-sed -n '/^```python public-validator$/,/^```$/p' PROBLEM_STATEMENT.md | sed '1d;$d' | python - --env-dir . --solution submissions/solution.{suffix}
-```
-
-```python public-validator
-{checker.rstrip()}
-```
+{reference['objective_sense'].capitalize()} the stated objective. Check your solution against the brief
+and data before submission. The grader is private. A pass requires feasibility
+and less than 5% loss relative to the absolute private reference value (floor
+1e-8). Matching or improving on the reference earns full credit.
 ''')
 
 
@@ -763,7 +749,7 @@ def export_task(task_name: str, output_dir: Path, args: argparse.Namespace) -> N
         write_instruction(task_name, task_dir)
         write_task_toml(task_name, task_dir, args)
         write_tests(task_name, task_dir)
-        write_public_rules(task_dir)
+        write_grading_note(task_dir)
         write_solution(task_name, task_dir)
 
 

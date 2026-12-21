@@ -268,3 +268,10 @@ drop,P2,SWIFT_MEDIC,R_NORTH_PASS,LIGHT_REPAIR,1
 
 Each `trips` value is a whole number of one-payload flights. Rows with zero
 trips are allowed, but are not required.
+
+## Calculation conventions
+
+Conditional on the weather scenario, drops are independent. Per drop use
+restore_probability_per_drop times the period and scenario effectiveness multipliers,
+clipped to the interval [0, 1]. One successful drop suffices to restore a relay. The
+required count refers to distinct restored relays, not successful drops.

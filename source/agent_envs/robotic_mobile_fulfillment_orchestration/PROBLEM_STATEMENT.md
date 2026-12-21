@@ -92,3 +92,11 @@ picks has finished.
 ## Calculation conventions
 
 Let d be the one-way Manhattan distance from pod to station and u the visit units. Duration is max(1, ceil(2d / 28) + ceil(u / max_units_per_visit)) slots. Energy is 2d × energy_per_distance + 1.8 + 0.07u.
+
+Apply objective_weights to these totals. Travel counts one-way distance once per visit.
+Completion is the last visit finish for the order. Weight positive lateness by 2.4 for
+priority orders and 1 otherwise. Separately count priority lateness beyond the configured
+limit, additional distinct pods per order, and each promise group’s finish spread above
+its smallest target. Station imbalance is the range of units picked among stations with
+picks. Peak congestion counts visits beyond one in aisle-slots with capacity at most one.
+Sum visit energy and charging slots separately.

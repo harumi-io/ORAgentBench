@@ -134,3 +134,11 @@ stress rule.
 
 Do not include rows for nonexistent classes, blocks, slots, scenarios, or row
 types. Do not write negative or fractional truck counts.
+
+## Calculation conventions
+
+Charge extra teams and quota administration once. Add expected scenario handling, shortage
+and waiting costs plus tail_risk_weight times the upper-tail mean of those costs. The
+upper-tail mean averages the most expensive 1 − tail_risk_alpha of scenario probability,
+taking only the required fraction of the boundary scenario. Integer tolerance is 1e-5;
+otherwise use 1e-6.

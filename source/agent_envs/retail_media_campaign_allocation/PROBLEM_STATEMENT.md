@@ -26,3 +26,8 @@ Write `/app/submissions/solution.csv` with columns:
 `campaign_id,channel_id,day,impressions`
 
 Include only positive allocations.
+
+## Calculation conventions
+
+Apply both expected value and CPM cost per 1000 impressions. Spend is gross CPM cost;
+profit is expected value less that cost.
