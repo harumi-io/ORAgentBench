@@ -10,7 +10,7 @@ Choose which printer-material setups to activate and how many parts of each orde
 - A printer-material setup row is required before any positive production using that printer and material. Setup decisions are binary: either the printer is prepared for that material or it is not.
 - Each active setup consumes setup hours and setup cost according to the printer-material eligibility table.
 - Production consumes printer hours based on the order's nominal print time and the compatible printer-material speed multiplier.
-- Production consumes material based on the order's material requirement per part, adjusted for the scrap rate of the printer-material pair.
+- Scrap is extra material charged as a fraction of the nominal material requirement per part, not a fraction of total input.
 - The total setup and production hours assigned to a printer must fit within that printer's available hours.
 - The total material consumed from each material must not exceed its qualified inventory.
 - Regulated orders may only be produced on medically certified printers.

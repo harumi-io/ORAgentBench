@@ -220,3 +220,13 @@ The solution JSON must have this form:
   "selected_projects": ["PE_01", "PN_N22"]
 }
 ```
+
+## Calculation conventions
+
+Use directed shortest travel times with the scenario’s blocked corridors and facility
+types excluded. Impedance starts at one, decreases at slope_1_per_minute until breakpoint
+1 and then at slope_2_per_minute, never below zero. Unreachable pairs and times at or
+above breakpoint 2 receive zero. Multiply by resident weight and job opportunities, sum
+across pairs and average across scenarios in proportion to scenario_weight. Round the
+objective to six decimals. Unless otherwise specified, numerical comparisons use a
+tolerance of 1e-8.

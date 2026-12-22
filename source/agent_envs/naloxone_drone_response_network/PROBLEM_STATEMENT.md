@@ -123,3 +123,5 @@ exp(−death_risk_decay_per_minute × max(response − 4, 0))). Fast shares use 
 using tail_min_fast_share for weather_severity ≥ 1 and min_fast_share otherwise. Equity gap is the
 largest positive shortfall. The tail response term is the unweighted mean of the largest
 tail_scenario_count scenario response averages. Other expected terms use scenario probabilities.
+
+Unless otherwise specified, numerical comparisons use a tolerance of 1e-7.

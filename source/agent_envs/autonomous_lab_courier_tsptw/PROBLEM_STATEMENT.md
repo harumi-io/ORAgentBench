@@ -24,3 +24,9 @@ Write `/app/submissions/solution.csv` with columns:
 `route_order,stop_id,arrival_min,departure_min`
 
 Use route orders `1, 2, ...` with one row for each non-depot stop. Do not include the depot row.
+
+## Calculation conventions
+
+Check the time window at the submitted arrival. Departure may be later than service
+completion. Sum directed travel costs including the return to the depot; waiting carries
+no additional charge.

@@ -58,12 +58,13 @@ Do not include depot rows.
 ## Feasibility Rules
 
 - Every customer must appear exactly once.
-- A vehicle route starts at the depot, visits its listed customers in stop
+- A vehicle leaves the depot at shift start, visits its listed customers in stop
   sequence order, and returns to the depot by the vehicle shift end.
 - Arrival times must use the traffic period active when the vehicle leaves the
   previous stop or depot. If a matching traffic rule gives a multiplier, apply
   it to the normal travel time. If a matching rule marks the movement closed,
-  that direct movement cannot be used at that departure time.
+  that direct movement cannot be used at that departure time. A departure
+  exactly on a shared period boundary belongs to the earlier period.
 - A vehicle leaves the depot carrying all deliveries assigned to its route.
   At each stop it unloads that customer's delivery units and picks up the
   listed return units. The onboard load must stay within vehicle capacity

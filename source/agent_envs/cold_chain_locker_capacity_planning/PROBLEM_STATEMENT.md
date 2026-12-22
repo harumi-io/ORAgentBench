@@ -34,3 +34,5 @@ zones at each locker, independent of utilization. Energy is also per installed m
 counts are discrete; assignments and unserved orders can be split continuously. For each zone, assigned
 plus unserved orders equal orders. Apply minimum_service_rate to that zone, not an aggregate. Charge
 opening, modules, assigned orders at their arc rates and unserved orders at the configured rate.
+
+For each zone the absolute tolerance on demand balance is 0.0001 × max(1, demand).

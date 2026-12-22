@@ -70,11 +70,12 @@ shared support teams are limited by `secondary_resource_slots.csv`; a schedule
 that overloads those teams is not operationally usable even if the machines
 themselves are free.
 
-Ladle thermal condition matters. If a ladle sits cold too long before the BOF
-tap for its next heat, it consumes preheat burner minutes shortly before that
-heat starts. The preheat burner bucket capacity is limited, and the preheat
-minutes add operating cost. Choosing ladles and timings without regard to this
-thermal state can make an otherwise plausible schedule fail.
+Measure ladle idle time from `ready_min` or the previous heat's cleanout end
+to the next heat's first operation. If idle time exceeds `max_hot_idle_before_preheat_min`,
+charge `base_ladle_preheat_min` plus `extra_preheat_per_idle_min` per excess minute.
+Count all preheat minutes against burner capacity in the bucket immediately
+before the start bucket, using bucket zero if the heat starts in bucket zero.
+Preheat minutes also incur the configured operating cost.
 
 ## Data Dictionary
 
@@ -149,3 +150,5 @@ Use the tight supply column only in OXYGEN_TIGHT. Shortage is positive demand mi
 max(0, supply − demand − 18) tonnes. Measure tardiness at casting finish. Each consecutive casting gap
 must lie between zero and max_gap_min and costs 4 times its absolute deviation from target_gap_min.
 Multiply scenario costs by the scenario weight and scenario_risk_weight_scale before summing.
+
+Unless otherwise specified, numerical comparisons use a tolerance of 1e-7.

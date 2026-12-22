@@ -13,9 +13,11 @@ Fiber contract quantities are fixed across scenarios and must respect weekly sou
 
 Each paper machine can produce only the grades listed in the machine-grade table. Every tonne of production must be supported by furnish tonnes from allowed fiber sources. Some source-grade combinations are banned because of food-contact, adhesive, or optical-cleanliness rules.
 
-Furnish blends must satisfy each grade's public quality requirements. These include brightness, strength, ash, stickies, and recycled-fiber share. Scenario quality tables adjust recovered-fiber quality and yield before those checks are applied.
+Furnish blends must satisfy each grade's brightness, strength, ash, stickies and recycled-fiber share requirements. Weight these by input tonnes before yield losses. Apply the scenario-adjusted yield to determine finished tonnes. For disposal, use the source's `reject_rate` on input tonnes, not the difference between input and output.
 
 Each paper machine has weekly production capacity, deinking chemical capacity, and effluent COD capacity. Weekly finished-goods inventory is limited by warehouse capacity. Shortfall is allowed only up to a small fraction of scenario demand, and final inventory targets must be met.
+
+Include contract costs in each scenario before calculating both expected cost and the CVaR charge.
 
 ## Data
 

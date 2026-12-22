@@ -212,3 +212,5 @@ Physical arrival is previous event end plus travel.
 Include return travel. Per caregiver idle time is the positive part of max(shift end, return time) minus
 shift start, all travel, service including restocking, and lunch. Take the maximum over caregivers,
 including unused ones. Overtime counts only return time beyond shift end.
+
+Unless otherwise specified, numerical comparisons use a tolerance of 1e-7.

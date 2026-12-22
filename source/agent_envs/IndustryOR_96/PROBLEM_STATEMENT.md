@@ -117,3 +117,12 @@ pattern must have exactly one positive `use` row. `cut` rows give the integer
 number of finished pieces of a size produced from each raw pipe under that
 pattern. Ranks are positive integers and must order used patterns by
 nonincreasing pipe count.
+
+## Calculation conventions
+
+Allow trim once per pipe and kerf between consecutive pieces. Per pipe, charge load/unload
+time plus the sum of cut minutes for all pieces. Per active pattern, add shift base setup
+and lot calibration plus one shift blade-change time per distinct size beyond the first.
+Apply the shift labor rate to both kinds of minutes. Rank active patterns by nonincreasing
+use count; ties may be ordered arbitrarily. Charge each rank’s surcharge rate times
+reference_pipe_value once, regardless of how many pipes use that pattern.

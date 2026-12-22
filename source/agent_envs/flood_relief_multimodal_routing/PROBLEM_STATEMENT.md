@@ -71,3 +71,20 @@ served `shelter_id` and the visited staging point in `node_id`. For
 `shelter_id`, and `launch_node`.
 Drone and boat rows may leave `node_id` blank; if `node_id` is populated, it
 must match `launch_node`.
+
+## Calculation conventions
+
+Start at time zero. Truck legs use minimum travel time over usable undirected roads. At
+every stop, including both depot calls, add truck_fixed_stop_minutes and local handling
+time. Then truck unloading, drone sorties and boat trips run in parallel, serially within
+each mode. Departure waits for the slowest mode. Stop assignments apply on every visit to
+the node, with completion measured on the last visit.
+
+Unload truck deliveries in file order at the per-kg service rate. Run drone and boat trips
+in lexicographic trip_id order within each mode. Drone duration for endurance and
+completion is flight_minutes plus setup and landing_risk × risk_penalty_minutes_per_point;
+accumulate durations to six decimal places. Boat arrival at a shelter uses setup and
+cumulative listed directed leg times. Include return and all per-shelter unloading in
+total trip duration, not intermediate arrivals. Add to final completion time the sum of
+positive shelter lateness minutes times priority weights and
+late_penalty_per_weighted_minute. Time tolerance is 1e-6 minutes.

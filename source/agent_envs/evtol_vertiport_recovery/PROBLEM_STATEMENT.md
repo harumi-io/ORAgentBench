@@ -72,8 +72,9 @@ must be at least the scenario-adjusted route duration.
 
 Every aircraft schedule must be time ordered. An aircraft can only start an
 action from its current vertiport, cannot run overlapping actions, cannot move
-before its scenario release time, must observe its turnaround time between
-non-charging actions, and must keep enough battery reserve after every flight.
+before its scenario release time, and must keep enough battery reserve after every flight.
+After a passenger or repositioning flight, the aircraft must complete turnaround
+before starting any action, including charging.
 
 `data/aircraft_service_windows.csv` lists scenario-specific standby or
 inspection windows. During such a window, the named aircraft must be idle at the
@@ -98,7 +99,8 @@ rule, not a soft cost.
 
 For each scenario and time slot:
 
-- Departures and arrivals at a vertiport consume pad capacity.
+- Departures consume pad capacity in `start_slot` and arrivals in the last
+  occupied flight slot (`end_slot` minus one).
 - Charging sessions consume charger capacity and grid headroom.
 - Flights consume the capacity of their route corridor for each occupied slot.
 - Scenario-specific corridor controls in `data/corridor_slot_controls.csv`
@@ -275,3 +277,20 @@ Use these row types:
 Slots are integer slot boundaries. Energies and quantities must be nonnegative
 decimal numbers. Do not include unknown aircraft, requests, vertiports, routes,
 or scenarios.
+
+## Calculation conventions
+
+Minimum flight and reposition duration is nominal slots times flight_slot_multiplier
+rounded up, plus global_delay_slots. Submitted energy must be between 100% and 108%
+inclusive of nominal route energy times energy_multiplier. Draw charged energy divided by
+charge_efficiency evenly across occupied slots. Count route noise points times aircraft
+noise class in the departure period at the origin.
+
+In each scenario, subtract passenger flight operating costs, passenger-slot delay from
+earliest departure, reposition energy costs and grid charges from passenger fares. Deduct
+each declined request penalty once from expected profit. Subtract tail_risk_weight times
+the upper-tail mean of positive target-profit shortfalls (zero when the target is met),
+using scenario profits before first-stage charges. Average the worst 1 − tail_risk_alpha
+of probability, including a fractional boundary scenario if needed.
+
+Unless otherwise specified, numerical comparisons use a tolerance of 1e-6.

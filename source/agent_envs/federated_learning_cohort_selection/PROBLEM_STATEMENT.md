@@ -26,3 +26,9 @@ Write `/app/submissions/solution.csv` with columns:
 `client_id,stream_id,selected`
 
 Include selected pairs with `selected` equal to `1`.
+
+## Calculation conventions
+
+For each selection subtract client privacy cost, GPU minutes times gpu_minute_cost, and
+upload MB times upload_mb_cost from expected_model_gain. Use the pair’s upload volume.
+Reliability is not an additional multiplier.

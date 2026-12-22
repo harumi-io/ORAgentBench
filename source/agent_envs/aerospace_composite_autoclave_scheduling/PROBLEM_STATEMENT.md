@@ -94,3 +94,7 @@ Write `submissions/solution.json` with this shape:
 ```
 
 `start_min` is minutes from Monday 06:00. Coordinates are centimeters from the lower-left corner of the selected autoclave chamber. The evaluator derives each batch's duration from the recipe, selected autoclave, and number/area of included parts; do not submit a separate end time.
+
+## Calculation conventions
+
+Unless otherwise specified, numerical comparisons use a tolerance of 1e-6.

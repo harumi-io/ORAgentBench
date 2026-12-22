@@ -253,3 +253,5 @@ deferral only for unassigned optional work.
 Subtract both credits when applicable. Same-turbine credit requires an optional task sharing turbine,
 vessel and day with mandatory work. String credit counts other eligible tasks on the anchor's day and
 string, even on another vessel, capped at max_credit_tasks per rule.
+
+Unless otherwise specified, numerical comparisons use a tolerance of 1e-6.

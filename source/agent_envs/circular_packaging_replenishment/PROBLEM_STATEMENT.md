@@ -24,3 +24,11 @@ Write `/app/submissions/solution.csv` with columns:
 `row_type,day,store_id,hub_id,value`
 
 Use `row_type=clean_shipment` for clean packages sent from a hub to a store, `row_type=dirty_return` for dirty packages sent from a store to a hub, `row_type=wash` for hub washing quantities, and `row_type=unmet` for unmet store demand. Leave unused identifiers blank as appropriate.
+
+## Calculation conventions
+
+Only dirty stock on hand at the start of the day can be washed. Clean packages
+from that wash are available for shipment and use the same day.
+
+At each store on each day, returns must equal the return rate times served orders within
+0.0001 × max(1, served orders).

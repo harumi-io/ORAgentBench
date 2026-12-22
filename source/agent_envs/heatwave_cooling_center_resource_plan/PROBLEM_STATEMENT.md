@@ -23,6 +23,9 @@ Residents can only be assigned along feasible coverage pairs. A center can serve
 
 ## Submission Schema
 
+Opening decisions are binary. Resident assignments and resource placements
+are planning quantities and may be fractional, including teams and equipment.
+
 Write `/app/submissions/solution.csv` with columns:
 
 `row_type,neighborhood_id,center_id,resource_id,value`

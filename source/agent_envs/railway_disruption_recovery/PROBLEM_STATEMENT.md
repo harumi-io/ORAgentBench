@@ -83,3 +83,19 @@ operational dispositions described above.
 Use minutes from the start of the recovery horizon. For a cancelled train,
 provide an empty `events` list. For a short-turned train, the final event is the
 turnback station.
+
+## Calculation conventions
+
+For the published timetable, `planned_departure` marks the start of the
+origin dwell. Include the train's minimum dwell at the origin and every
+intermediate stop when computing planned arrival from segment running times.
+The timetable is a delay baseline, not a lower bound on departure times.
+
+Within each segment conflict group, separate entry times by the largest listed headway in
+the group. Compare final arrival to the planned arrival at the actual final station,
+including short turns. Charge positive delay minutes times priority and the configured
+rate. Multiply cancellation and short-turn rates by demand and priority. Add fixed stock
+and crew swap charges separately. A connection is missed if either station call is absent
+or transfer time is too short. Multiply the missed-connection rate by passengers and by
+1.5 for critical, 1.2 for remote or 1 for standard connections. Time comparisons use 1e-6
+minutes.

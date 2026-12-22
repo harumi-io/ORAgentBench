@@ -200,3 +200,10 @@ charge,EB05,,14,CH_PANTO_1,180
 Use one `assignment` row for every service block and one `charge` row for each
 bus-hour in which the bus is plugged in and charging. Omit bus-hours with zero
 charging power.
+
+## Calculation conventions
+
+Charge electricity on grid input and wear on energy after charging efficiency. Add the
+site demand charge on peak aggregate power and a charge per session start. Minimum session
+length applies to sessions ending before the horizon. Unless otherwise specified,
+numerical comparisons use a tolerance of 1e-5.

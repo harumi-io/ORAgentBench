@@ -294,3 +294,5 @@ crane_count × full duration, not stage-adjusted interference.
 Diesel costs duration times (diesel_cost_per_hour + diesel_co2_ton_per_hour × diesel_carbon_tax_per_ton).
 Shore power costs shore_power_hookup_cost once plus duration × power_kw / 1000 ×
 electricity_cost_per_mwh. Service delay caps use unweighted positive departure delays.
+
+Unless otherwise specified, numerical comparisons use a tolerance of 1e-8.

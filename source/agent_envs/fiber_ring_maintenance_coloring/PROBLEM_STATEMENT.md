@@ -37,3 +37,8 @@ Include one row for every `link_id` in `links.csv`, assigning it to one of its a
 Think of the weekend as a compact outage-coloring program: every span needs a color-like outage window, but the choice is shaped by crew capacity, specialist availability, customer exposure, ring topology, and recovery practicality. Lower-traffic windows reduce customer-impact cost, yet opening windows, mobilizing district teams, and scattering a district across too many windows also carry cost.
 
 The public data describe all approved placements and operational safeguards. Use them to produce a feasible schedule that assigns all spans, keeps the ring and service groups recoverable across the weekend, respects preparation-before-cutover timing, and avoids overloading shared district and specialist resources. The objective is to minimize the total maintenance and customer-impact cost implied by the chosen outage windows.
+
+## Calculation conventions
+
+Charge each activated window once and each district mobilization once per occupied
+district-window combination.

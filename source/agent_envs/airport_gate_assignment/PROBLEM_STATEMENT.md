@@ -267,3 +267,11 @@ For connection walks use the preferred terminal for an apron endpoint, with x co
 otherwise. Use the same-terminal base plus the absolute x difference times walk_minutes_per_grid, adding
 inter-terminal time if terminals differ and the remote extra once if either endpoint is on the apron.
 Charge connection walk and noncritical excess per connecting passenger using the configured rates.
+
+For contact gates charge taxi-in and taxi-out minutes, arrival passenger-minutes to
+baggage and departure passenger-minutes to security. Weight terminal mismatch by flight
+priority. For apron flights use the fixed and per-passenger apron charges instead and use
+the preferred terminal for facility loads. For each connection charge all passenger
+walking minutes and, on noncritical connections, an additional charge for excess
+passenger-minutes. Round total cost to six decimals. Unless otherwise specified, numerical
+comparisons use a tolerance of 1e-8.

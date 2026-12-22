@@ -154,3 +154,17 @@ even when the quantities are zero.
 ## Calculation conventions
 
 Require backup power whenever priority_class is medical OR medical_share ≥ 0.20. Every shelter must meet the scenario minimum smoke rating. Count pickup departures in fixed 15-minute buckets starting at minute zero. Weight ordinary unserved and shelter-in-place penalties by class: medical 2.1, high 1.55, standard 1, remote 0.9. Charge each shelter 6 × max(0, evacuees − 0.9 × capacity)² for crowding.
+
+For both legs use the pickup corridor. Travel minutes equal (Euclidean distance ×
+minutes_per_distance_unit + base_intersection_delay_min) times global and corridor
+multipliers and any active travel factor. Charge bus time from warning time plus depot
+release delay through final unloading, including waiting. Charge each evacuee for loaded
+travel hours times smoke severity, corridor smoke multiplier and the smoke rate. Late
+pickup minutes start at max(0, adjusted latest departure − 35).
+
+Sheltering in place counts as service. Add the base unserved rate times wheelchair count ×
+(wheelchair_unserved_multiplier − 1) and pet count × pet_unserved_multiplier, without
+class weighting on these additions. Add first-stage costs to expected scenario cost plus
+tail_risk_weight times the upper-tail mean of scenario costs. The upper-tail mean averages
+the most expensive 1 − tail_risk_alpha of scenario probability, taking only the required
+fraction of the boundary scenario.

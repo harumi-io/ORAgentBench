@@ -35,3 +35,10 @@ row_type,buyer_id,project_id,value
 ```
 
 Use `contract` rows for contracted projects. A contract row must leave `buyer_id` blank and use value `1`. Use `allocate` rows for tonnes assigned from a contracted project to a buyer. Allocation values may be fractional tonnes, must be nonnegative, and must use eligible buyer-project pairs. Omit zero-valued rows.
+
+## Calculation conventions
+
+Use thousands of currency units: divide tonnes times price by 1000. The preference bonus
+per tonne reduces price only in the objective. Buyer budgets use gross purchase cost,
+excluding fixed onboarding. Buyer target balances allow an absolute error of 0.0001
+tonnes.

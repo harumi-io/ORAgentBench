@@ -71,3 +71,11 @@ Write `submissions/solution.json` as:
 ```
 
 Use `event_type = "process"` for production operations and `event_type = "clean"` for implanter chamber-clean reservations. Process events need `operation_id`; clean events do not. `batch_id` is required for process events and may be unique for non-batched work.
+
+## Calculation conventions
+
+Multiply both positive lateness and release-to-completion time by priority weight. Apply
+the hot-lot multiplier only to lateness. Charge each commitment for the number of lots
+missing at its deadline. Charge for required setup minutes, not all idle time. Batch
+grouping uses start and end times rounded to six decimals. Unless otherwise specified,
+numerical comparisons use a tolerance of 1e-6.

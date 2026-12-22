@@ -93,7 +93,7 @@ Service and active charging add elapsed time but no exposure. Multiply total exp
 - `travel_energy_arcs.csv`: directed travel time, distance, empty-trip energy,
   population-risk index, and loaded-curfew flag between nodes.
 
-Use the public validator below and record your checks in
+Build your own feasibility checks from the data and record them in
 `submissions/solve_log.md`.
 
 ## Required Output
@@ -123,3 +123,7 @@ charge fields blank.
 
 For `charge` rows, fill the charger, its node, and a positive `charge_kwh`.
 Leave clinic and facility blank.
+
+## Calculation conventions
+
+Battery bounds allow an absolute error of 1e-5; other numerical comparisons use 1e-6.

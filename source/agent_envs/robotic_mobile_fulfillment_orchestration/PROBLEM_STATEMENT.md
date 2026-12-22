@@ -23,8 +23,9 @@ Hard operational rules:
 - Orders cannot begin before their release slot.
 - Cold-chain orders can only be processed at stations certified for cold work.
 - Hazmat orders can only be processed at stations certified for hazmat work.
-- A robot that handles hazmat work must observe the listed cleaning buffer
-  before its next non-hazmat visit.
+- Between consecutive robot events, the cleaning buffer applies if the first
+  is a visit with any hazmat SKU and the second is a visit with any cold or
+  non-hazmat SKU. This includes mixed visits. Charging is a separate event.
 - Fragile SKUs cannot be picked from heavy pods.
 - A station can only handle its listed number of pod visits in a slot.
 - A station has a limited number of active open orders over each listed window.
@@ -37,7 +38,9 @@ Hard operational rules:
 - Robot battery levels must respect capacity and reserve limits after every
   visit and charging session.
 - Charging uses the charger capacity at the chosen station and slot.
-- Aisle groups have slot-level traffic limits, especially during the peak wave.
+- A visit uses the pod's home aisle group only in its first and last occupied
+  slots, counted once if they coincide. Station and pod occupancy cover the
+  entire visit.
 - Orders listed in a customer promise group should finish close together. The
   target spread is not a feasibility cutoff, but excess spread is penalized in
   the operating score.
@@ -47,7 +50,8 @@ Data dictionary:
 - `config.json`: horizon, slot length, tolerances, cleaning buffer, and scoring
   weights.
 - `stations.csv`: station coordinates, certifications, visit capacity, charger
-  count, and per-visit picking capacity.
+  count, and picking rate (`max_units_per_visit` is units per slot, not a
+  hard cap on total visit units).
 - `station_windows.csv`: station active-order limits over time windows.
 - `zones.csv`: storage-zone coordinates and aisle groups.
 - `robots.csv`: robot starting zones, battery parameters, charge rates, and
@@ -92,3 +96,11 @@ picks has finished.
 ## Calculation conventions
 
 Let d be the one-way Manhattan distance from pod to station and u the visit units. Duration is max(1, ceil(2d / 28) + ceil(u / max_units_per_visit)) slots. Energy is 2d × energy_per_distance + 1.8 + 0.07u.
+
+Apply objective_weights to these totals. Travel counts one-way distance once per visit.
+Completion is the last visit finish for the order. Weight positive lateness by 2.4 for
+priority orders and 1 otherwise. Separately count priority lateness beyond the configured
+limit, additional distinct pods per order, and each promise group’s finish spread above
+its smallest target. Station imbalance is the range of units picked among stations with
+picks. Peak congestion counts visits beyond one in aisle-slots with capacity at most one.
+Sum visit energy and charging slots separately.

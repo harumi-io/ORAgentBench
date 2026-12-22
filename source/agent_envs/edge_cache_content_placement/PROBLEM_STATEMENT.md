@@ -37,3 +37,6 @@ costs serve_cost_per_gb + 0.0007 × latency_ms × the demand row's latency_weigh
 origin_cost_per_gb + backhaul_latency_penalty_per_gb, without latency_weight. The minimum edge service
 fraction applies separately to each demand row. Placement is binary. Origin fallback is per demand,
 not routed through any site; max_origin_fetch_gb is contextual only.
+
+Demand balances allow 0.0001 absolute error. Service requires placement of at least 1 −
+1e-5.

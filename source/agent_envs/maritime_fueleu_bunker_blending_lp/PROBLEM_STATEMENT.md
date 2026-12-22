@@ -16,11 +16,13 @@ Your goal is to minimize the expected annual cash cost plus a tail-risk charge o
 
 Every voyage must receive enough energy for sea operation and any berth load not covered by shore power. Shore-power use is limited by the port's monthly capacity and by the voyage's berth demand. Some EU port calls require a minimum shore-power share when the port has OPS capability.
 
-Each vessel class can only use compatible fuels. Some alternative fuels are low-flashpoint or pilot-fuel technologies; when they are used on a voyage, the same voyage must also carry enough drop-in pilot fuel for that vessel class. Compatibility tables also cap the share that certain fuel families may provide on a single voyage.
+Each vessel class can only use compatible fuels. On each voyage, only MGO and BIO_MGO count as pilot fuel. Their combined energy must cover the vessel class's `pilot_fuel_ratio` times the energy from low-flashpoint fuels. Per-voyage fuel share caps apply to fuel energy excluding shore power.
 
 Monthly contract lifts must respect the contract table. Scenario spot purchases must respect the scenario supply table. In each scenario, the total fuel mass used from a port, month, and fuel cannot exceed contract lifts plus spot purchases, and total lifted mass cannot exceed that port-fuel working tank limit.
 
 The plan must satisfy fleet-wide low-carbon rules in every scenario. These include a maximum annual well-to-wake GHG intensity, a minimum annual renewable-energy share, and route-specific renewable-energy expectations. The carbon calculation uses the public fuel factors and the route EU ETS exposure factors.
+
+Include shore power in fleet energy for both GHG intensity and renewable share, but not as renewable energy. Route renewable shares use fuel energy only. Include contract costs in each scenario before calculating both expected cost and the CVaR charge.
 
 ## Data
 

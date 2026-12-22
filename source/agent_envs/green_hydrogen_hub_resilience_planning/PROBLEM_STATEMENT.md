@@ -198,4 +198,24 @@ Create these artifacts under `submissions/`:
 
 ## Calculation conventions
 
-Critical customers may have at most 0.01 kg hourly shortfall. The hourly shortfall limit for every customer is demand × max_hourly_shortfall_fraction plus 0.05 kg tolerance. Demand balance uses max(0.05, tolerance × max(1, demand)).
+For a critical customer, shortfall above 0.01 kg may occur for at most two consecutive hours. The hourly shortfall limit for every customer is demand × max_hourly_shortfall_fraction plus 0.05 kg tolerance. Demand balance uses max(0.05, tolerance × max(1, demand)).
+
+High purity starts at 99.99%. In each site-hour, polish at least the amount delivered to
+high-purity customers and at most current production. Apply the site-hour capacity
+multiplier to both maximum and minimum load. Count starts against increases from the
+previous online count (initially zero). Daily permitted water equals the site limit times
+the largest hourly water multiplier in that scenario. Use the demand balance tolerance
+formula also for required energy and water, substituting the respective requirement for
+demand.
+
+Multiply trip cost and driver time by the lane travel-time multiplier. Multiply shortage
+cost per kg by customer priority weight. Add daily infrastructure cost to expected
+operating cost plus tail_risk_weight times the upper-tail mean of operating costs. The
+upper-tail mean averages the most expensive 1 − tail_risk_alpha of scenario probability,
+taking only the required fraction of the boundary scenario.
+
+Use inclusive hazmat hours and the scenario-hour max_trips. Apply the balance tolerance
+also to inventory using the absolute expected closing quantity. Allow 0.05 in the
+corresponding units on production bounds, renewable and grid limits, polishing, storage
+limits, reserve, final inventory, emissions, daily water and startup limits. Daily service
+fractions allow 1e-6.

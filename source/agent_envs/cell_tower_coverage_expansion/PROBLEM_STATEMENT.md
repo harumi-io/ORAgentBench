@@ -46,3 +46,10 @@ row_type,tower_id,area_id,value
 ```
 
 Use `build` rows to activate towers. A build row must leave `area_id` blank and use value `1`. Use `serve` rows to assign one demand area to one activated tower through a feasible coverage link, also with value `1`. Omit zero-valued rows.
+
+## Calculation conventions
+
+For each served area add population × resident_value and enterprise_devices ×
+device_value, plus 950 for a critical facility. Add signal_score × demand_mbps ×
+signal_value_multiplier and subtract 8.2 × max(0, latency_ms − 12). Count each active
+backhaul lease once.

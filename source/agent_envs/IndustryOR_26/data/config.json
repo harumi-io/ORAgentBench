@@ -3,5 +3,5 @@
   "feasibility_tolerance": 1e-6,
   "integer_tolerance": 1e-6,
   "relief_share_cap": 0.22,
-  "solution_columns": ["variable", "day", "template_id", "staff_count"]
+  "solution_columns": ["variable", "day", "template_id", "labor_pool_id", "staff_count"]
 }

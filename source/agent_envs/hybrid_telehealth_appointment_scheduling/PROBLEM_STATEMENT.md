@@ -28,3 +28,9 @@ Write `/app/submissions/solution.csv` with columns:
 `patient_id,provider_id,slot_id,mode`
 
 `mode` must be either `in_person` or `telehealth`.
+
+## Calculation conventions
+
+Count waiting in slot positions after the earliest slot. Multiply by priority and
+wait_penalty_per_slot_priority. Add the mode charge and a nonpreferred-provider charge
+only when a nonblank preference is missed.

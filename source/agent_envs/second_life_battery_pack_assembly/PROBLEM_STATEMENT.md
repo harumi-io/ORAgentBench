@@ -84,3 +84,8 @@ Allowed `row_type` values are:
 
 Omit zero rows or include them with value `0`; the evaluator aggregates rows by
 their valid dimensions.
+
+## Calculation conventions
+
+For each pack subtract the order-lot testing cost and warranty_risk_cost_scale times the
+lot warranty_factor.

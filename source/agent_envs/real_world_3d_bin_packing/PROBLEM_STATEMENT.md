@@ -167,3 +167,11 @@ The submitted item category must be the category assigned to that physical
 case in the public case list.
 The three submitted size fields must match one allowed rotation of that case's
 original length, width, and height.
+
+## Calculation conventions
+
+Apply the configured objective weights to used-bin count, sum of maximum top heights by
+used bin, average top height across cases and sum of used-bin center-of-mass deviations. A
+case top is z + z_size. Each bin’s deviation is the sum of absolute x and y differences
+from the target, using weight-averaged case centers. Round the total to six decimal
+places.
