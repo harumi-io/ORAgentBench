@@ -59,11 +59,6 @@ site's floor. In addition, high-priority and medical pickup sites cannot have a
 served fraction more than the configured fairness gap below any standard or
 remote site in the same scenario.
 
-This task is designed for a short solve budget. A full mixed-integer model can
-be valuable for assignments, shelter choices, or repair steps, but a practical
-submission may need scenario-wise construction, route balancing, local search,
-and feasibility repair to produce a good policy quickly.
-
 ## Data Dictionary
 
 `data/config.json`

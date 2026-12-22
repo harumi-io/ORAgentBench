@@ -13,14 +13,6 @@ this task directory, read the full problem statement and every file under
 - `submissions/solve_log.md`: commands run, solve status, objective/score if
   available, and validation checks.
 
-This is intentionally a hard, research-style optimization task. A monolithic
-exact model may not close within the Harbor solve budget. You should still
-formulate the full decision problem, but it is reasonable to use faster
-methods such as decomposition by scenario, assignment relaxations, warm starts,
- greedy or regret-based route construction, local repair, or a hybrid
-PySCIPOpt-and-heuristic workflow to find a strong feasible plan within the time
-limit.
-
 The submitted plan has here-and-now decisions that are identical before the
 fire scenario is known: which shelters to open, where each bus is staged, and
 which evacuation corridors receive reversible-lane/traffic-control treatment.

@@ -8,7 +8,7 @@
   "system_min_reserve_kg": 2600.0,
   "tail_risk_alpha": 0.8,
   "tail_risk_weight": 0.35,
-  "time_limit_note": "Benchmark agents have five minutes; feasible-first heuristics or decomposition may be useful.",
+  "time_limit_note": "Each solve attempt is limited to five minutes.",
   "vent_penalty_per_kg": 7.5,
   "water_cost_per_m3": 2.2,
   "water_m3_per_kg_h2": 0.0105

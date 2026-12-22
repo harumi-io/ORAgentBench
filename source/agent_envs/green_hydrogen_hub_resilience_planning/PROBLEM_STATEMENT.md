@@ -55,11 +55,6 @@ Scenario-level service floors apply by customer. Critical customers have much
 tighter hourly shortfall caps, so delaying them across several hours is risky
 even if total daily service looks acceptable.
 
-This task is designed for a short solve budget. A strong approach may combine
-an infrastructure master problem, scenario subproblems, warm-started MIPs, and
-repair heuristics for truck trips and inventories rather than relying on one
-large cold-start model.
-
 ## Data Dictionary
 
 `data/config.json`
